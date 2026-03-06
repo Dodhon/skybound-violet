@@ -242,7 +242,7 @@ select {
 
 .map-grid {
   display: grid;
-  grid-template-columns: repeat(9, minmax(2.2rem, 1fr));
+  grid-template-columns: repeat(var(--grid-columns, 9), minmax(2rem, 1fr));
   gap: 0.38rem;
 }
 
@@ -287,6 +287,36 @@ select {
 .tile--boss {
   background:
     linear-gradient(145deg, rgba(245, 127, 127, 0.36), rgba(42, 16, 23, 0.95));
+}
+
+.tile--trainer {
+  background:
+    linear-gradient(145deg, rgba(246, 212, 98, 0.28), rgba(45, 35, 9, 0.92));
+}
+
+.tile--gym {
+  background:
+    linear-gradient(145deg, rgba(91, 194, 216, 0.4), rgba(13, 28, 38, 0.95));
+}
+
+.tile--villain {
+  background:
+    linear-gradient(145deg, rgba(130, 91, 180, 0.42), rgba(23, 11, 38, 0.95));
+}
+
+.tile--legendary {
+  background:
+    linear-gradient(145deg, rgba(246, 234, 214, 0.44), rgba(80, 88, 130, 0.95));
+}
+
+.tile--elite {
+  background:
+    linear-gradient(145deg, rgba(172, 138, 96, 0.48), rgba(36, 23, 12, 0.95));
+}
+
+.tile--champion {
+  background:
+    linear-gradient(145deg, rgba(241, 195, 115, 0.52), rgba(67, 41, 10, 0.96));
 }
 
 .tile--start {
@@ -356,6 +386,30 @@ select {
 
 .legend__swatch--camp {
   background: var(--sky);
+}
+
+.legend__swatch--trainer {
+  background: #f6d462;
+}
+
+.legend__swatch--gym {
+  background: #5bc2d8;
+}
+
+.legend__swatch--villain {
+  background: #8c5cd4;
+}
+
+.legend__swatch--legendary {
+  background: #f4ead6;
+}
+
+.legend__swatch--elite {
+  background: var(--stone);
+}
+
+.legend__swatch--champion {
+  background: #f1c373;
 }
 
 .move-pad {

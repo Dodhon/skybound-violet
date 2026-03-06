@@ -4,15 +4,17 @@ const TEAM_LIMIT = 6;
 const MAX_LOG = 12;
 
 const MAP_ROWS = [
-  "#########",
-  "#S.g.c.B#",
-  "#.##.#..#",
-  "#g..h..g#",
-  "#.#.##..#",
-  "#c.g..B.#",
-  "#..##.g.#",
-  "#B..g..g#",
-  "#########",
+  "###########",
+  "#S.gt.G.B.#",
+  "#...#...#.#",
+  "#g..h.tgV.#",
+  "#.#.#.#.#.#",
+  "#c.g.V.B.G#",
+  "#.#.#L#.#.#",
+  "#B..g..t..#",
+  "#.#.#.#.#.#",
+  "#E..g.X...#",
+  "###########",
 ];
 
 const TILE_META = {
@@ -22,7 +24,13 @@ const TILE_META = {
   g: { label: "Pulse patch", mark: "WL", css: "wild" },
   c: { label: "Supply cache", mark: "CX", css: "cache" },
   h: { label: "Skycamp", mark: "CP", css: "camp" },
+  t: { label: "Trainer route", mark: "TR", css: "trainer" },
+  G: { label: "Gym floor", mark: "GY", css: "gym" },
+  V: { label: "Null Crew cell", mark: "NV", css: "villain" },
   B: { label: "Warden gate", mark: "WN", css: "boss" },
+  L: { label: "Relay chamber", mark: "LG", css: "legendary" },
+  E: { label: "Hall of Four", mark: "E4", css: "elite" },
+  X: { label: "Champion dais", mark: "CH", css: "champion" },
 };
 
 const STARTER_IDS = ["cindrel", "mossling", "brinbyte"];
@@ -148,6 +156,24 @@ const MOVE_LIBRARY = {
     power: 11,
     copy: "Crash a dense slab of water forward.",
   },
+  skyRend: {
+    name: "Sky Rend",
+    type: "Aether",
+    power: 14,
+    copy: "Split the air with a bright relay blade.",
+  },
+  haloWard: {
+    name: "Halo Ward",
+    type: "Aether",
+    shield: 12,
+    copy: "Lock a ring of signal light into place.",
+  },
+  starMend: {
+    name: "Star Mend",
+    type: "Aether",
+    heal: 12,
+    copy: "Pull static constellations back into the body.",
+  },
 };
 
 const CREATURE_LIBRARY = {
@@ -231,6 +257,22 @@ const CREATURE_LIBRARY = {
     baseStats: { hp: 42, attack: 12, resilience: 7, speed: 4 },
     moves: ["dustHammer", "gritGuard", "stoneArc"],
   },
+  veildrake: {
+    name: "Veildrake",
+    mark: "VD",
+    type: "Aether",
+    description: "A long relay dragon that folds neon fog around its wings.",
+    baseStats: { hp: 44, attack: 13, resilience: 6, speed: 8 },
+    moves: ["nightChime", "ionBurst", "echoMend"],
+  },
+  auralith: {
+    name: "Auralith",
+    mark: "AU",
+    type: "Aether",
+    description: "An ancient signal beast sleeping inside the city relay heart.",
+    baseStats: { hp: 50, attack: 14, resilience: 8, speed: 8 },
+    moves: ["skyRend", "haloWard", "starMend"],
+  },
 };
 
 const TYPE_ADVANTAGE = {
@@ -247,9 +289,8 @@ const WILD_TILE_DATA = {
   "1,3": { speciesId: "galeaf", level: 4, flavor: "A soft draft folds leaves into the lane." },
   "7,3": { speciesId: "voltlet", level: 5, flavor: "Static bounces off the tram cables overhead." },
   "3,5": { speciesId: "pebblit", level: 6, flavor: "Cargo dust jumps before the creature appears." },
-  "6,6": { speciesId: "voltlet", level: 6, flavor: "The rail hum rises into a sharp electric whine." },
   "4,7": { speciesId: "breakwave", level: 7, flavor: "Canal spray rolls up the stairs like a warning." },
-  "7,7": { speciesId: "cinderail", level: 7, flavor: "Heat flashes across the rooftop rail in pulses." },
+  "4,9": { speciesId: "cinderail", level: 8, flavor: "Heat flashes across the rooftop rail in pulses." },
 };
 
 const CACHE_TILE_DATA = {
@@ -268,14 +309,14 @@ const CACHE_TILE_DATA = {
 };
 
 const BOSS_TILE_DATA = {
-  "7,1": {
+  "8,1": {
     title: "Warden Pyra",
     speciesId: "cinderail",
     level: 8,
     reward: { patches: 1, sparks: 1, anchors: 1 },
     note: "Pyra owns the east line and races every challenger at full heat.",
   },
-  "6,5": {
+  "7,5": {
     title: "Warden Morrow",
     speciesId: "breakwave",
     level: 9,
@@ -289,6 +330,115 @@ const BOSS_TILE_DATA = {
     reward: { patches: 1, sparks: 2, anchors: 1 },
     note: "Slate waits on the old loading roof for crews that survive the climb.",
   },
+};
+
+const TRAINER_TILE_DATA = {
+  "4,1": {
+    title: "Scout Rami",
+    speciesId: "voltlet",
+    level: 6,
+    reward: { patches: 1, sparks: 0, anchors: 0 },
+    note: "A route scout waves you down for a quick proving duel.",
+  },
+  "6,3": {
+    title: "Courier Nia",
+    speciesId: "galeaf",
+    level: 8,
+    reward: { patches: 0, sparks: 1, anchors: 0 },
+    note: "A courier wants to know whether your crew can keep pace.",
+  },
+  "7,7": {
+    title: "Ace Ferren",
+    speciesId: "pebblit",
+    level: 11,
+    reward: { patches: 1, sparks: 0, anchors: 1 },
+    note: "A rooftop ace blocks the catwalk and asks for one clean battle.",
+  },
+};
+
+const GYM_TILE_DATA = {
+  "6,1": {
+    title: "Gym Leader Zephra",
+    speciesId: "galeaf",
+    level: 9,
+    reward: { patches: 1, sparks: 1, anchors: 0 },
+    note: "Zephra runs the wind court and only respects clean tempo.",
+  },
+  "9,5": {
+    title: "Gym Leader Calder",
+    speciesId: "breakwave",
+    level: 12,
+    reward: { patches: 1, sparks: 1, anchors: 1 },
+    note: "Calder floods the lower arena and turns every exchange into a grind.",
+  },
+};
+
+const VILLAIN_TILE_DATA = {
+  "8,3": {
+    title: "Null Crew Rook Mica",
+    speciesId: "noctisk",
+    level: 10,
+    reward: { patches: 0, sparks: 1, anchors: 0 },
+    note: "Null Crew jams the district relays and tries to scare your crew off-route.",
+  },
+  "5,5": {
+    title: "Null Crew Captain Vex",
+    speciesId: "veildrake",
+    level: 13,
+    reward: { patches: 1, sparks: 0, anchors: 1 },
+    note: "Captain Vex is siphoning the relay core to wake something ancient under the city.",
+  },
+};
+
+const LEGENDARY_TILE_DATA = {
+  "5,6": {
+    title: "Auralith Zero",
+    speciesId: "auralith",
+    level: 15,
+    reward: { patches: 2, sparks: 2, anchors: 2 },
+    note: "The sealed relay chamber opens, and Auralith Zero unfolds out of pure signal.",
+  },
+};
+
+const ELITE_FOUR_TILE_KEY = "1,9";
+const ELITE_FOUR_DATA = [
+  {
+    title: "Elite Sable",
+    speciesId: "noctisk",
+    level: 14,
+    reward: { patches: 1, sparks: 0, anchors: 0 },
+    note: "Sable screens the hall in echo fog and waits in silence.",
+  },
+  {
+    title: "Elite Torrent",
+    speciesId: "breakwave",
+    level: 15,
+    reward: { patches: 0, sparks: 1, anchors: 0 },
+    note: "Torrent turns the floor into a moving tide and never stops pressing.",
+  },
+  {
+    title: "Elite Thorn",
+    speciesId: "galeaf",
+    level: 16,
+    reward: { patches: 1, sparks: 0, anchors: 1 },
+    note: "Thorn sets a brutal tempo and heals through hesitation.",
+  },
+  {
+    title: "Elite Ferro",
+    speciesId: "dynastone",
+    level: 17,
+    reward: { patches: 1, sparks: 1, anchors: 0 },
+    note: "Ferro seals the last gate with raw weight and perfect timing.",
+  },
+];
+
+const CHAMPION_TILE_KEY = "6,9";
+const CHAMPION_DATA = {
+  title: "Champion Solenne",
+  speciesId: "veildrake",
+  level: 18,
+  reward: { patches: 2, sparks: 2, anchors: 0 },
+  note: "Solenne has watched every route in Nimbus District and wants one last clean duel.",
 };
 
 const ui = {};
@@ -362,12 +512,17 @@ function createFreshState() {
       cleared: {},
       visited: { "1,1": true },
     },
+    gymsCleared: [],
     bossesCleared: [],
+    villainsCleared: [],
+    eliteWins: 0,
+    legendaryCleared: false,
+    championCleared: false,
     completed: false,
     battle: null,
     log: [
       "Boarding call accepted. Nimbus District is live, and the wardens own every route out.",
-      "Pick one starter and clear three wardens before dawn hits the glass rails.",
+      "Pick one starter, clear the gyms and wardens, stop Null Crew, then survive the Hall of Four.",
     ],
     lastSavedAt: null,
     storageMode: detectStorageMode(),
@@ -432,9 +587,18 @@ function hydrateState(rawState, storageMode) {
     log: Array.isArray(rawState && rawState.log)
       ? rawState.log.slice(0, MAX_LOG)
       : base.log,
+    gymsCleared: Array.isArray(rawState && rawState.gymsCleared)
+      ? rawState.gymsCleared
+      : [],
     bossesCleared: Array.isArray(rawState && rawState.bossesCleared)
       ? rawState.bossesCleared
       : [],
+    villainsCleared: Array.isArray(rawState && rawState.villainsCleared)
+      ? rawState.villainsCleared
+      : [],
+    eliteWins: Math.max(0, Number(rawState && rawState.eliteWins) || 0),
+    legendaryCleared: Boolean(rawState && rawState.legendaryCleared),
+    championCleared: Boolean(rawState && rawState.championCleared),
     party: Array.isArray(rawState && rawState.party) ? rawState.party : [],
     reserve: Array.isArray(rawState && rawState.reserve) ? rawState.reserve : [],
     storageMode,
@@ -457,7 +621,8 @@ function hydrateState(rawState, storageMode) {
   nextState.sequence = Math.max(rawState.sequence || 1, estimateNextSequence(nextState));
   nextState.activeCreatureId = chooseValidActiveId(nextState);
   nextState.map.position = sanitizePosition(nextState.map.position);
-  nextState.completed = nextState.bossesCleared.length >= Object.keys(BOSS_TILE_DATA).length;
+  nextState.eliteWins = clamp(nextState.eliteWins, 0, ELITE_FOUR_DATA.length);
+  nextState.completed = Boolean(nextState.championCleared);
 
   if (!nextState.starterChosen && nextState.party.length > 0) {
     nextState.starterChosen = true;
@@ -559,7 +724,12 @@ function buildSavePayload() {
     reserve: state.reserve,
     inventory: state.inventory,
     map: state.map,
+    gymsCleared: state.gymsCleared,
     bossesCleared: state.bossesCleared,
+    villainsCleared: state.villainsCleared,
+    eliteWins: state.eliteWins,
+    legendaryCleared: state.legendaryCleared,
+    championCleared: state.championCleared,
     completed: state.completed,
     battle: state.battle,
     log: state.log,
@@ -729,11 +899,16 @@ function chooseStarter(speciesId) {
   state.map.position = { x: 1, y: 1 };
   state.map.visited = { "1,1": true };
   state.map.cleared = {};
+  state.gymsCleared = [];
   state.bossesCleared = [];
+  state.villainsCleared = [];
+  state.eliteWins = 0;
+  state.legendaryCleared = false;
+  state.championCleared = false;
   state.completed = false;
   state.log = [];
   logMessage(`${starter.name} takes the lead. Nimbus District opens in every direction at once.`);
-  logMessage("Wardens remain: Pyra on the east line, Morrow mid-deck, and Slate on the south roof.");
+  logMessage("Zephra and Calder hold the gyms, Null Crew is jamming the relay chamber, and Solenne still sits on top of the district.");
   persistState();
   renderAll();
 }
@@ -790,6 +965,21 @@ function resolveTileEvent() {
     return;
   }
 
+  if (tile === "t" && !state.map.cleared[tileKey]) {
+    startTileBattle("trainer", TRAINER_TILE_DATA[tileKey], tileKey, { boss: false });
+    return;
+  }
+
+  if (tile === "G" && !state.map.cleared[tileKey]) {
+    startTileBattle("gym", GYM_TILE_DATA[tileKey], tileKey);
+    return;
+  }
+
+  if (tile === "V" && !state.map.cleared[tileKey]) {
+    startTileBattle("villain", VILLAIN_TILE_DATA[tileKey], tileKey);
+    return;
+  }
+
   if (tile === "c" && !state.map.cleared[tileKey]) {
     const reward = CACHE_TILE_DATA[tileKey];
     grantSupplies(reward);
@@ -804,23 +994,61 @@ function resolveTileEvent() {
   }
 
   if (tile === "B" && !state.map.cleared[tileKey]) {
-    const boss = BOSS_TILE_DATA[tileKey];
-    startBattle({
-      kind: "boss",
-      tileKey,
-      enemy: spawnCreature(boss.speciesId, boss.level, {
-        boss: true,
-        eliteName: boss.title,
-      }),
-      intro: boss.note,
-    });
+    startTileBattle("warden", BOSS_TILE_DATA[tileKey], tileKey);
+    return;
+  }
+
+  if (tile === "L" && !state.legendaryCleared) {
+    if (!canUnlockLegendary()) {
+      logMessage("The relay chamber is sealed. Clear both gyms, all wardens, and both Null Crew cells first.");
+      return;
+    }
+
+    startTileBattle("legendary", LEGENDARY_TILE_DATA[tileKey], tileKey);
+    return;
+  }
+
+  if (tile === "E" && !state.completed) {
+    if (state.eliteWins >= ELITE_FOUR_DATA.length) {
+      logMessage("The Hall of Four is already clear. Only the champion dais remains.");
+      return;
+    }
+
+    if (!canEnterEliteFour()) {
+      logMessage("The Hall of Four stays dark. Calm Auralith Zero before stepping inside.");
+      return;
+    }
+
+    startEliteBattle();
+    return;
+  }
+
+  if (tile === "X" && !state.championCleared) {
+    if (!canChallengeChampion()) {
+      logMessage("The champion dais is locked until the Hall of Four is cleared.");
+      return;
+    }
+
+    startTileBattle("champion", CHAMPION_DATA, tileKey);
     return;
   }
 
   if (tile === "g" && state.map.cleared[tileKey]) {
     logMessage("This pulse patch is quiet now. Only the tram cables still hiss overhead.");
+  } else if (tile === "t" && state.map.cleared[tileKey]) {
+    logMessage("That trainer duel is settled. The route stays open.");
+  } else if (tile === "G" && state.map.cleared[tileKey]) {
+    logMessage("This gym floor is clear. The badge from here already sits on your sling.");
+  } else if (tile === "V" && state.map.cleared[tileKey]) {
+    logMessage("Null Crew got pushed out of this lane. Their jammer is cold now.");
   } else if (tile === "B" && state.map.cleared[tileKey]) {
     logMessage("This warden gate is clear. The lane ahead finally stays open.");
+  } else if (tile === "L" && state.legendaryCleared) {
+    logMessage("The relay chamber hums softly. Auralith has already answered the district.");
+  } else if (tile === "E" && state.eliteWins >= ELITE_FOUR_DATA.length) {
+    logMessage("The Hall of Four stands cleared. Champion Solenne is the only gate left.");
+  } else if (tile === "X" && state.championCleared) {
+    logMessage("The champion dais is yours now. Nimbus District has nothing left to prove.");
   }
 }
 
@@ -832,11 +1060,60 @@ function healPartyAtCamp() {
   logMessage("Skycamp reset complete. Every creature is patched back to full.");
 }
 
+function startTileBattle(kind, data, tileKey, options = {}) {
+  if (!data) {
+    return;
+  }
+
+  startBattle({
+    kind,
+    tileKey,
+    title: data.title,
+    reward: data.reward,
+    phaseIndex: options.phaseIndex ?? null,
+    enemy: spawnCreature(data.speciesId, data.level, {
+      boss: options.boss === false ? false : kind !== "wild" && kind !== "trainer",
+      eliteName: data.title,
+    }),
+    intro: data.note,
+  });
+}
+
+function canUnlockLegendary() {
+  return (
+    state.gymsCleared.length >= Object.keys(GYM_TILE_DATA).length &&
+    state.bossesCleared.length >= Object.keys(BOSS_TILE_DATA).length &&
+    state.villainsCleared.length >= Object.keys(VILLAIN_TILE_DATA).length
+  );
+}
+
+function canEnterEliteFour() {
+  return state.legendaryCleared;
+}
+
+function canChallengeChampion() {
+  return state.eliteWins >= ELITE_FOUR_DATA.length;
+}
+
+function startEliteBattle() {
+  const data = ELITE_FOUR_DATA[state.eliteWins];
+
+  if (!data) {
+    return;
+  }
+
+  startTileBattle("elite", data, ELITE_FOUR_TILE_KEY, {
+    boss: true,
+    phaseIndex: state.eliteWins,
+  });
+}
+
 function startBattle(payload) {
   ensureLivingActive();
 
   if (!getActiveCreature()) {
     recoverFromFullPartyDefeat();
+    return;
   }
 
   state.battle = {
@@ -844,11 +1121,13 @@ function startBattle(payload) {
     tileKey: payload.tileKey,
     enemy: payload.enemy,
     intro: payload.intro,
+    title: payload.title || getCreatureDisplayName(payload.enemy),
+    reward: payload.reward || {},
+    phaseIndex: payload.phaseIndex ?? null,
     turn: 1,
   };
 
-  const enemyName = getCreatureDisplayName(payload.enemy);
-  logMessage(payload.kind === "boss" ? `${enemyName} drops into the lane. Warden fight live.` : `${enemyName} intercepts the route.`);
+  logMessage(getBattleStartLog(state.battle.kind, state.battle.title));
 }
 
 function performMove(moveId) {
@@ -1059,40 +1338,125 @@ function finishBattle(result) {
   const active = getActiveCreature();
   const tileKey = state.battle.tileKey;
   const battleKind = state.battle.kind;
+  const reward = state.battle.reward || {};
+  const battleTitle = state.battle.title || getCreatureDisplayName(state.battle.enemy);
+  const phaseIndex = state.battle.phaseIndex;
+  let leadXp = 10;
+  let teamXp = 4;
+  let recoveryHeal = 8;
+  let recoveryShield = 4;
+  let queueNextElite = false;
 
-  state.map.cleared[tileKey] = true;
-
-  if (battleKind === "boss") {
-    const bossData = BOSS_TILE_DATA[tileKey];
-    if (!state.bossesCleared.includes(tileKey)) {
-      state.bossesCleared.push(tileKey);
-    }
-    grantSupplies(bossData.reward);
-    logMessage(`${bossData.title} folds. That lane is permanently open.`);
-  } else if (result === "win") {
+  if (battleKind === "wild" && result === "win") {
+    state.map.cleared[tileKey] = true;
     const dropRoll = nextRoll();
     if (dropRoll > 0.7) {
       state.inventory.patches += 1;
       logMessage("You scoop a spare patch off the route after the clash.");
     }
+  } else if (battleKind === "trainer") {
+    state.map.cleared[tileKey] = true;
+    grantSupplies(reward);
+    logMessage(`${battleTitle} yields the lane and hands over spare kit.`);
+    leadXp = 12;
+    recoveryHeal = 10;
+    recoveryShield = 5;
+  } else if (battleKind === "gym") {
+    state.map.cleared[tileKey] = true;
+    if (!state.gymsCleared.includes(tileKey)) {
+      state.gymsCleared.push(tileKey);
+    }
+    grantSupplies(reward);
+    logMessage(`${battleTitle} awards a circuit badge and unlocks the gym floor.`);
+    leadXp = 18;
+    teamXp = 6;
+    recoveryHeal = 12;
+    recoveryShield = 6;
+  } else if (battleKind === "villain") {
+    state.map.cleared[tileKey] = true;
+    if (!state.villainsCleared.includes(tileKey)) {
+      state.villainsCleared.push(tileKey);
+    }
+    grantSupplies(reward);
+    logMessage(`${battleTitle} drops the relay jammer and scrambles out of the lane.`);
+    if (state.villainsCleared.length >= Object.keys(VILLAIN_TILE_DATA).length) {
+      logMessage("Null Crew's district cells are down. The sealed relay chamber is finally responding.");
+    }
+    leadXp = 18;
+    teamXp = 6;
+    recoveryHeal = 12;
+    recoveryShield = 6;
+  } else if (battleKind === "warden") {
+    state.map.cleared[tileKey] = true;
+    if (!state.bossesCleared.includes(tileKey)) {
+      state.bossesCleared.push(tileKey);
+    }
+    grantSupplies(reward);
+    logMessage(`${battleTitle} folds. That lane is permanently open.`);
+    if (state.bossesCleared.length >= Object.keys(BOSS_TILE_DATA).length) {
+      logMessage("All wardens are down. Nimbus District routing is almost clean.");
+    }
+    leadXp = 16;
+    teamXp = 6;
+    recoveryHeal = 14;
+    recoveryShield = 8;
+  } else if (battleKind === "legendary") {
+    state.map.cleared[tileKey] = true;
+    state.legendaryCleared = true;
+    grantSupplies(reward);
+    addCreatureToRoster(
+      spawnCreature(LEGENDARY_TILE_DATA[tileKey].speciesId, LEGENDARY_TILE_DATA[tileKey].level, {
+        currentHp: Math.round(state.battle.enemy.maxHp * 0.8),
+      })
+    );
+    logMessage("Auralith Zero calms, syncs to your relay key, and joins the crew.");
+    leadXp = 22;
+    teamXp = 8;
+    recoveryHeal = 16;
+    recoveryShield = 8;
+  } else if (battleKind === "elite") {
+    grantSupplies(reward);
+    state.eliteWins = Math.max(state.eliteWins, Number(phaseIndex) + 1);
+    leadXp = 20;
+    teamXp = 8;
+    recoveryHeal = 14;
+    recoveryShield = 7;
+
+    if (state.eliteWins >= ELITE_FOUR_DATA.length) {
+      state.map.cleared[ELITE_FOUR_TILE_KEY] = true;
+      logMessage(`${battleTitle} falls. The Hall of Four is clear and Champion Solenne is waiting.`);
+    } else {
+      const nextElite = ELITE_FOUR_DATA[state.eliteWins];
+      logMessage(`${battleTitle} is down. ${nextElite.title} steps through the next gate.`);
+      queueNextElite = true;
+    }
+  } else if (battleKind === "champion") {
+    state.map.cleared[tileKey] = true;
+    state.championCleared = true;
+    state.completed = true;
+    grantSupplies(reward);
+    logMessage("Champion Solenne yields the district crown. Nimbus District is finally yours.");
+    leadXp = 24;
+    teamXp = 10;
+    recoveryHeal = 18;
+    recoveryShield = 8;
   }
 
   if (active) {
-    gainXp(active, battleKind === "boss" ? 16 : 10, true);
+    gainXp(active, leadXp, true);
   }
 
   state.party
     .filter((creature) => creature.id !== (active && active.id) && creature.currentHp > 0)
-    .forEach((creature) => gainXp(creature, battleKind === "boss" ? 6 : 4, true));
+    .forEach((creature) => gainXp(creature, teamXp, true));
 
-  grantRouteRecovery(battleKind === "boss" ? 14 : 8, battleKind === "boss" ? 8 : 4);
+  grantRouteRecovery(recoveryHeal, recoveryShield);
+  state.battle = null;
 
-  if (battleKind === "boss" && state.bossesCleared.length >= Object.keys(BOSS_TILE_DATA).length) {
-    state.completed = true;
-    logMessage("All wardens cleared. Dawn hits the rails, and Nimbus District finally lets you pass.");
+  if (queueNextElite) {
+    startEliteBattle();
   }
 
-  state.battle = null;
   persistState();
   renderAll();
 }
@@ -1112,6 +1476,38 @@ function grantRouteRecovery(healAmount, shieldAmount) {
       creature.currentHp = Math.min(creature.maxHp, creature.currentHp + healAmount);
       creature.shield = Math.min(40, creature.shield + shieldAmount);
     });
+}
+
+function getBattleStartLog(kind, title) {
+  if (kind === "trainer") {
+    return `${title} steps onto the route. Trainer duel live.`;
+  }
+
+  if (kind === "gym") {
+    return `${title} opens the gym floor. Badge match live.`;
+  }
+
+  if (kind === "villain") {
+    return `Null Crew intercept: ${title} cuts the lane and powers up a jammer.`;
+  }
+
+  if (kind === "warden") {
+    return `${title} drops into the lane. Warden fight live.`;
+  }
+
+  if (kind === "legendary") {
+    return `${title} wakes inside the relay chamber. Legendary clash live.`;
+  }
+
+  if (kind === "elite") {
+    return `${title} takes the floor. Hall of Four match live.`;
+  }
+
+  if (kind === "champion") {
+    return `${title} takes the dais. Final match live.`;
+  }
+
+  return `${title} intercepts the route.`;
 }
 
 function gainXp(creature, amount, quiet) {
@@ -1164,12 +1560,18 @@ function switchActiveCreature(creatureId) {
 }
 
 function recoverFromFullPartyDefeat() {
+  const lostDuringLeague = state.battle && (state.battle.kind === "elite" || state.battle.kind === "champion");
   state.battle = null;
   state.map.position = { x: 1, y: 1 };
   state.party.forEach((creature) => {
     creature.currentHp = Math.max(8, Math.round(creature.maxHp * 0.65));
     creature.shield = 0;
   });
+  if (lostDuringLeague) {
+    state.eliteWins = 0;
+    state.map.cleared[ELITE_FOUR_TILE_KEY] = false;
+    logMessage("The Hall of Four resets after the blackout. You will need to run the league again.");
+  }
   state.activeCreatureId = chooseValidActiveId(state);
   logMessage("The crew blacks out and gets dragged back to the academy gate. The route still stands.");
   persistState();
@@ -1208,9 +1610,10 @@ function applyDamage(target, amount) {
 }
 
 function grantSupplies(reward) {
-  state.inventory.patches += reward.patches || 0;
-  state.inventory.sparks += reward.sparks || 0;
-  state.inventory.anchors += reward.anchors || 0;
+  const safeReward = reward || {};
+  state.inventory.patches += safeReward.patches || 0;
+  state.inventory.sparks += safeReward.sparks || 0;
+  state.inventory.anchors += safeReward.anchors || 0;
 }
 
 function getTypeMultiplier(attackType, defendType) {
@@ -1253,7 +1656,11 @@ function renderHeader() {
     state.storageMode === "local"
       ? "Autosave live in this browser."
       : "Manual save mode. Export your run before closing.";
-  ui.progressText.textContent = `${state.bossesCleared.length} / ${Object.keys(BOSS_TILE_DATA).length} wardens cleared`;
+  ui.progressText.textContent =
+    `Gyms ${state.gymsCleared.length}/${Object.keys(GYM_TILE_DATA).length} | ` +
+    `Wardens ${state.bossesCleared.length}/${Object.keys(BOSS_TILE_DATA).length} | ` +
+    `Null ${state.villainsCleared.length}/${Object.keys(VILLAIN_TILE_DATA).length} | ` +
+    `Elite ${state.eliteWins}/${ELITE_FOUR_DATA.length}`;
   ui.locationText.textContent = getLocationCopy();
   ui.inventoryText.textContent = `Patches ${state.inventory.patches}, Sparks ${state.inventory.sparks}, Anchors ${state.inventory.anchors}`;
   ui.journalMeta.textContent = state.lastSavedAt
@@ -1264,6 +1671,7 @@ function renderHeader() {
 function renderMap() {
   const currentX = state.map.position.x;
   const currentY = state.map.position.y;
+  ui.mapGrid.style.setProperty("--grid-columns", String(MAP_ROWS[0].length));
 
   ui.mapGrid.innerHTML = MAP_ROWS.map((row, y) =>
     row
@@ -1273,7 +1681,7 @@ function renderMap() {
         const tileKey = coordinateKey(x, y);
         const reachable = Math.abs(currentX - x) + Math.abs(currentY - y) === 1;
         const current = currentX === x && currentY === y;
-        const cleared = state.map.cleared[tileKey] && (cell === "g" || cell === "B" || cell === "c");
+        const cleared = Boolean(state.map.cleared[tileKey]) && !["#", ".", "S", "h", "E", "X", "L"].includes(cell);
         const classes = [
           "tile",
           `tile--${meta.css}`,
@@ -1324,17 +1732,49 @@ function renderStage() {
   if (state.battle) {
     const active = getActiveCreature();
     const enemy = state.battle.enemy;
-    ui.stageTitle.textContent = state.battle.kind === "boss" ? "Warden Clash" : "Live Encounter";
+    ui.stageTitle.textContent = getBattleStageTitle(state.battle.kind);
     ui.stageMeta.textContent = state.battle.intro;
     ui.battlePanel.innerHTML = renderBattleStage(active, enemy);
     return;
   }
 
-  ui.stageTitle.textContent = state.completed ? "District Cleared" : "Night Route Overview";
+  ui.stageTitle.textContent = state.completed ? "District Cleared" : "Campaign Overview";
   ui.stageMeta.textContent = state.completed
     ? "Every lane is open. Export the run or start over with a different starter."
-    : "Move through Nimbus District and clear every remaining warden gate.";
+    : "Move through Nimbus District, clear the story gates, and climb the league.";
   ui.battlePanel.innerHTML = renderSummaryStage();
+}
+
+function getBattleStageTitle(kind) {
+  if (kind === "trainer") {
+    return "Trainer Duel";
+  }
+
+  if (kind === "gym") {
+    return "Gym Match";
+  }
+
+  if (kind === "villain") {
+    return "Villain Ambush";
+  }
+
+  if (kind === "warden") {
+    return "Warden Clash";
+  }
+
+  if (kind === "legendary") {
+    return "Legendary Confrontation";
+  }
+
+  if (kind === "elite") {
+    return "Elite Four";
+  }
+
+  if (kind === "champion") {
+    return "Champion Match";
+  }
+
+  return "Live Encounter";
 }
 
 function renderStarterCard(speciesId) {
@@ -1355,6 +1795,13 @@ function renderStarterCard(speciesId) {
 }
 
 function renderBattleStage(active, enemy) {
+  const battleNote =
+    state.battle.kind === "wild"
+      ? "Recruit is guaranteed below 40% HP if you still have an Anchor. Switching, patches, and sparks all cost the enemy a free response."
+      : state.battle.kind === "elite"
+        ? "The Hall of Four chains forward immediately. Heal and shield carefully between rounds."
+        : "Story battles cannot be recruited. Switching, patches, and sparks still cost a counterattack.";
+
   return `
     <section class="battle-stage">
       <div class="battle-shell">
@@ -1362,16 +1809,14 @@ function renderBattleStage(active, enemy) {
         <div class="battle-rail">VS</div>
         ${renderBattleSide(enemy, "enemy")}
       </div>
-      <p class="battle-note">
-        Recruit is guaranteed below 40% HP if you still have an Anchor. Switching, patches, and sparks all cost the enemy a free response.
-      </p>
+      <p class="battle-note">${battleNote}</p>
       <div class="moves-grid">
         ${active.moves.map((moveId) => renderMoveButton(moveId)).join("")}
       </div>
       <div class="utility-grid">
         <button type="button" class="action-button action-button--ghost" data-action="patch" ${state.inventory.patches < 1 ? "disabled" : ""}>
           <span class="action-button__name">Field Patch</span>
-          <span class="action-button__meta">Heal 16 HP. ${state.inventory.patches} left.</span>
+          <span class="action-button__meta">Heal 20 HP. ${state.inventory.patches} left.</span>
         </button>
         <button type="button" class="action-button action-button--ghost" data-action="spark" ${state.inventory.sparks < 1 ? "disabled" : ""}>
           <span class="action-button__name">Spark Canister</span>
@@ -1455,20 +1900,44 @@ function renderMoveButton(moveId) {
 
 function renderSummaryStage() {
   const active = getActiveCreature();
-  const remainingBosses = Object.entries(BOSS_TILE_DATA)
-    .map(([tileKey, boss]) => ({ tileKey, boss, cleared: state.bossesCleared.includes(tileKey) }));
   const currentTile = getTile(state.map.position.x, state.map.position.y);
   const tileMeta = TILE_META[currentTile];
+  const milestoneCards = [
+    {
+      label: "Gyms",
+      value: `${state.gymsCleared.length} / ${Object.keys(GYM_TILE_DATA).length}`,
+    },
+    {
+      label: "Wardens",
+      value: `${state.bossesCleared.length} / ${Object.keys(BOSS_TILE_DATA).length}`,
+    },
+    {
+      label: "Null Crew",
+      value: `${state.villainsCleared.length} / ${Object.keys(VILLAIN_TILE_DATA).length}`,
+    },
+    {
+      label: "Legendary",
+      value: state.legendaryCleared ? "Calmed" : "Locked",
+    },
+    {
+      label: "Elite Four",
+      value: `${state.eliteWins} / ${ELITE_FOUR_DATA.length}`,
+    },
+    {
+      label: "Champion",
+      value: state.championCleared ? "Cleared" : "Waiting",
+    },
+  ];
 
   return `
     <section class="summary-card">
       <div class="summary-card__route">
-        ${remainingBosses
+        ${milestoneCards
           .map(
-            ({ tileKey, boss, cleared }) => `
+            ({ label, value }) => `
               <div class="summary-pill">
-                <strong>${boss.title}</strong>
-                <span>${cleared ? "Lane open" : `Gate ${tileKey}`}</span>
+                <strong>${label}</strong>
+                <span>${value}</span>
               </div>
             `
           )
@@ -1488,7 +1957,7 @@ function renderSummaryStage() {
         <div class="creature-card__stats">
           <span>XP to next level: ${active ? xpThreshold(active.level) - active.xp : 0}</span>
           <span>Route anchors: ${state.inventory.anchors}</span>
-          <span>${state.completed ? "Run complete" : "Keep moving"}</span>
+          <span>${state.completed ? "Run complete" : "Next gate live"}</span>
         </div>
       </article>
     </section>
@@ -1572,21 +2041,44 @@ function getObjectiveText() {
   }
 
   if (state.completed) {
-    return "All wardens cleared. Export the run or start a new one.";
+    return "Champion Solenne is down. Export the run or start a new one.";
   }
 
   if (state.battle) {
-    return state.battle.kind === "boss"
-      ? `Beat ${getCreatureDisplayName(state.battle.enemy)} and hold the lane.`
-      : `Survive the encounter or recruit ${state.battle.enemy.name}.`;
+    if (state.battle.kind === "wild") {
+      return `Survive the encounter or recruit ${state.battle.enemy.name}.`;
+    }
+
+    return `Beat ${state.battle.title || getCreatureDisplayName(state.battle.enemy)} and keep the campaign moving.`;
   }
 
-  const remaining = Object.entries(BOSS_TILE_DATA)
-    .filter(([tileKey]) => !state.bossesCleared.includes(tileKey))
-    .map(([, boss]) => boss.title)
-    .join(", ");
+  const routeLocks = [];
 
-  return `Clear the remaining wardens: ${remaining}.`;
+  if (state.gymsCleared.length < Object.keys(GYM_TILE_DATA).length) {
+    routeLocks.push(`Gyms ${state.gymsCleared.length}/${Object.keys(GYM_TILE_DATA).length}`);
+  }
+
+  if (state.bossesCleared.length < Object.keys(BOSS_TILE_DATA).length) {
+    routeLocks.push(`Wardens ${state.bossesCleared.length}/${Object.keys(BOSS_TILE_DATA).length}`);
+  }
+
+  if (state.villainsCleared.length < Object.keys(VILLAIN_TILE_DATA).length) {
+    routeLocks.push(`Null Crew ${state.villainsCleared.length}/${Object.keys(VILLAIN_TILE_DATA).length}`);
+  }
+
+  if (routeLocks.length > 0) {
+    return `Unlock the relay chamber: ${routeLocks.join(" | ")}.`;
+  }
+
+  if (!state.legendaryCleared) {
+    return "Head to the relay chamber and calm Auralith Zero.";
+  }
+
+  if (state.eliteWins < ELITE_FOUR_DATA.length) {
+    return `Clear the Hall of Four: ${ELITE_FOUR_DATA.length - state.eliteWins} battles left.`;
+  }
+
+  return "Challenge Champion Solenne at the summit dais.";
 }
 
 function getLocationCopy() {
@@ -1604,12 +2096,45 @@ function getLocationCopy() {
     return `${meta.label}. ${boss.title} controls this sector.`;
   }
 
+  if (tile === "t" && !state.map.cleared[tileKey]) {
+    const trainer = TRAINER_TILE_DATA[tileKey];
+    return `${meta.label}. ${trainer.title} is waiting for a clean route duel.`;
+  }
+
+  if (tile === "G" && !state.map.cleared[tileKey]) {
+    const gym = GYM_TILE_DATA[tileKey];
+    return `${meta.label}. ${gym.title} is on deck with a badge on the line.`;
+  }
+
+  if (tile === "V" && !state.map.cleared[tileKey]) {
+    const villain = VILLAIN_TILE_DATA[tileKey];
+    return `${meta.label}. ${villain.title} is spiking relay noise here.`;
+  }
+
   if (tile === "c" && !state.map.cleared[tileKey]) {
     return `${meta.label}. Unopened gear crate on site.`;
   }
 
   if (tile === "h") {
     return `${meta.label}. Emergency repair lights are still live.`;
+  }
+
+  if (tile === "L" && !state.legendaryCleared) {
+    return canUnlockLegendary()
+      ? `${meta.label}. The chamber is open. Auralith Zero is awake below.`
+      : `${meta.label}. The seal still wants every gym, warden, and Null Crew cell cleared first.`;
+  }
+
+  if (tile === "E") {
+    return canEnterEliteFour()
+      ? `${meta.label}. The gauntlet is live with ${ELITE_FOUR_DATA.length - state.eliteWins} fights remaining.`
+      : `${meta.label}. The hall is dark until Auralith Zero is calmed.`;
+  }
+
+  if (tile === "X") {
+    return canChallengeChampion()
+      ? `${meta.label}. Champion Solenne is ready for the last duel.`
+      : `${meta.label}. The dais will not open until the Hall of Four is clear.`;
   }
 
   return `${meta.label}. ${state.map.visited[tileKey] ? "You have already checked this lane." : "Unfamiliar route ahead."}`;

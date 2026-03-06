@@ -8,9 +8,15 @@ Skybound Violet is a self-contained creature-battler built for offline play. It 
 - Starter selection
 - Grid-based exploration
 - Wild encounters
+- Trainer duels
+- Two gym leaders
+- Two Null Crew villain encounters
 - Turn-based battles
 - Recruit / capture flow
 - Three boss wardens
+- Legendary relay-chamber climax
+- Elite Four gauntlet
+- Champion finale
 - Party management
 - Autosave when browser storage is available
 - Manual save export / import for offline-safe persistence
