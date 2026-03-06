@@ -60,9 +60,9 @@ dev_plans/skybound-violet-l1.md
 
 ## Validation snapshot
 
-Overworld route snapshot after local browser playtest:
+World-first overworld snapshot after local browser playtest:
 
-![Overworld route](assets/validation/overworld-route.png)
+![World-first overworld](assets/validation/world-first-live.png)
 
 ## Inspiration choice
 

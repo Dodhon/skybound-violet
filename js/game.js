@@ -2,7 +2,7 @@ const STORAGE_KEY = "skybound-violet-save-v1";
 const SAVE_VERSION = 1;
 const TEAM_LIMIT = 6;
 const MAX_LOG = 12;
-const VIEW_RADIUS = 4;
+const VIEW_RADIUS = 5;
 
 const MAP_ROWS = [
   "###############",
@@ -454,6 +454,7 @@ function cacheElements() {
   ui.objectiveText = document.getElementById("objective-text");
   ui.storageStatus = document.getElementById("storage-status");
   ui.progressText = document.getElementById("progress-text");
+  ui.regionText = document.getElementById("region-text");
   ui.locationText = document.getElementById("location-text");
   ui.mapGrid = document.getElementById("map-grid");
   ui.stageTitle = document.getElementById("stage-title");
@@ -1658,6 +1659,7 @@ function renderHeader() {
     `Wardens ${state.bossesCleared.length}/${Object.keys(BOSS_TILE_DATA).length} | ` +
     `Null ${state.villainsCleared.length}/${Object.keys(VILLAIN_TILE_DATA).length} | ` +
     `Elite ${state.eliteWins}/${ELITE_FOUR_DATA.length}`;
+  ui.regionText.textContent = getRegionName(state.map.position.x, state.map.position.y);
   ui.locationText.textContent = getLocationCopy();
   ui.inventoryText.textContent = `Patches ${state.inventory.patches}, Sparks ${state.inventory.sparks}, Anchors ${state.inventory.anchors}`;
   ui.journalMeta.textContent = state.lastSavedAt
@@ -1681,6 +1683,7 @@ function renderMap() {
       const reachable = Math.abs(currentX - x) + Math.abs(currentY - y) === 1;
       const current = currentX === x && currentY === y;
       const cleared = Boolean(state.map.cleared[tileKey]) && !["#", ".", "S", "h", "E", "X", "L"].includes(cell);
+      const badge = getTileBadge(cell, current);
       const classes = [
         "tile",
         `tile--${meta.css}`,
@@ -1701,8 +1704,9 @@ function renderMap() {
           ${disabled ? "disabled" : ""}
           aria-label="${meta.label}"
         >
-          <span class="tile__mark">${meta.mark}</span>
-          <span class="tile__label">${current ? "Here" : meta.label}</span>
+          <span class="tile__shade"></span>
+          ${badge ? `<span class="tile__badge ${badge.className}">${badge.text}</span>` : ""}
+          <span class="tile__label">${current ? "You are here" : meta.label}</span>
         </button>
       `);
     }
@@ -2079,6 +2083,58 @@ function getObjectiveText() {
   }
 
   return "Challenge Champion Solenne at the summit dais.";
+}
+
+function getTileBadge(cell, current) {
+  if (current) {
+    return { text: "", className: "tile__badge--player" };
+  }
+
+  if (cell === "S") {
+    return { text: "A", className: "" };
+  }
+
+  if (cell === "c") {
+    return { text: "+", className: "" };
+  }
+
+  if (cell === "h") {
+    return { text: "H", className: "" };
+  }
+
+  if (cell === "t") {
+    return { text: "T", className: "" };
+  }
+
+  if (cell === "G") {
+    return { text: "G", className: "" };
+  }
+
+  if (cell === "V") {
+    return { text: "!", className: "tile__badge--danger" };
+  }
+
+  if (cell === "B") {
+    return { text: "W", className: "tile__badge--danger" };
+  }
+
+  if (cell === "L") {
+    return { text: "L", className: "tile__badge--legend" };
+  }
+
+  if (cell === "E") {
+    return { text: "4", className: "tile__badge--elite" };
+  }
+
+  if (cell === "X") {
+    return { text: "C", className: "tile__badge--legend" };
+  }
+
+  if (cell === "g") {
+    return { text: "*", className: "tile__badge--wild" };
+  }
+
+  return null;
 }
 
 function getRegionName(x, y) {
