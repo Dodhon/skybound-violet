@@ -2,19 +2,24 @@ const STORAGE_KEY = "skybound-violet-save-v1";
 const SAVE_VERSION = 1;
 const TEAM_LIMIT = 6;
 const MAX_LOG = 12;
+const VIEW_RADIUS = 4;
 
 const MAP_ROWS = [
-  "###########",
-  "#S.gt.G.B.#",
-  "#...#...#.#",
-  "#g..h.tgV.#",
-  "#.#.#.#.#.#",
-  "#c.g.V.B.G#",
-  "#.#.#L#.#.#",
-  "#B..g..t..#",
-  "#.#.#.#.#.#",
-  "#E..g.X...#",
-  "###########",
+  "###############",
+  "#S..g..t..G.B.#",
+  "#.............#",
+  "#.###.###.###.#",
+  "#...t....V....#",
+  "#.###.#.#.###.#",
+  "#c..h.#.t.g...#",
+  "#.###.#L#.###.#",
+  "#B....#.#....G#",
+  "#.###.#.#.###.#",
+  "#....V..B..g..#",
+  "#.###.###.###.#",
+  "#..E....g...X.#",
+  "#.............#",
+  "###############",
 ];
 
 const TILE_META = {
@@ -285,122 +290,114 @@ const TYPE_ADVANTAGE = {
 };
 
 const WILD_TILE_DATA = {
-  "3,1": { speciesId: "noctisk", level: 4, flavor: "A billboard shimmer bends into a living shape." },
-  "1,3": { speciesId: "galeaf", level: 4, flavor: "A soft draft folds leaves into the lane." },
-  "7,3": { speciesId: "voltlet", level: 5, flavor: "Static bounces off the tram cables overhead." },
-  "3,5": { speciesId: "pebblit", level: 6, flavor: "Cargo dust jumps before the creature appears." },
-  "4,7": { speciesId: "breakwave", level: 7, flavor: "Canal spray rolls up the stairs like a warning." },
-  "4,9": { speciesId: "cinderail", level: 8, flavor: "Heat flashes across the rooftop rail in pulses." },
+  "4,1": { speciesId: "noctisk", level: 4, flavor: "A billboard shimmer bends into a living shape." },
+  "10,6": { speciesId: "voltlet", level: 7, flavor: "Static bounces off the tram cables overhead." },
+  "11,10": { speciesId: "pebblit", level: 9, flavor: "Cargo dust jumps before the creature appears." },
+  "8,12": { speciesId: "cinderail", level: 11, flavor: "Heat flashes across the league road in pulses." },
 };
 
 const CACHE_TILE_DATA = {
-  "5,1": {
-    patches: 1,
+  "1,6": {
+    patches: 2,
     sparks: 1,
     anchors: 1,
-    note: "You crack a station locker and pocket spare field gear.",
-  },
-  "1,5": {
-    patches: 2,
-    sparks: 0,
-    anchors: 1,
-    note: "Old academy stock still sits hidden behind the service stairs.",
+    note: "A roadside cache still holds spare field gear from the last relay season.",
   },
 };
 
 const BOSS_TILE_DATA = {
-  "8,1": {
+  "13,1": {
     title: "Warden Pyra",
     speciesId: "cinderail",
     level: 8,
     reward: { patches: 1, sparks: 1, anchors: 1 },
-    note: "Pyra owns the east line and races every challenger at full heat.",
+    note: "Pyra owns the terrace ridge and races every challenger at full heat.",
   },
-  "7,5": {
+  "1,8": {
     title: "Warden Morrow",
     speciesId: "breakwave",
     level: 9,
     reward: { patches: 1, sparks: 1, anchors: 1 },
-    note: "Morrow floods the service deck and forces sloppy teams to break.",
+    note: "Morrow floods the western lowlands and forces sloppy teams to break.",
   },
-  "1,7": {
+  "8,10": {
     title: "Warden Slate",
     speciesId: "dynastone",
     level: 11,
     reward: { patches: 1, sparks: 2, anchors: 1 },
-    note: "Slate waits on the old loading roof for crews that survive the climb.",
+    note: "Slate waits on the ridge pass for crews that survive the climb.",
   },
 };
 
 const TRAINER_TILE_DATA = {
-  "4,1": {
+  "7,1": {
     title: "Scout Rami",
     speciesId: "voltlet",
     level: 6,
     reward: { patches: 1, sparks: 0, anchors: 0 },
-    note: "A route scout waves you down for a quick proving duel.",
+    note: "A route scout waves you down for a quick proving duel on the foothill path.",
   },
-  "6,3": {
+  "8,6": {
     title: "Courier Nia",
     speciesId: "galeaf",
     level: 8,
     reward: { patches: 0, sparks: 1, anchors: 0 },
-    note: "A courier wants to know whether your crew can keep pace.",
+    note: "A courier wants to know whether your crew can keep pace across the relay cut.",
   },
-  "7,7": {
+  "4,4": {
     title: "Ace Ferren",
     speciesId: "pebblit",
-    level: 11,
-    reward: { patches: 1, sparks: 0, anchors: 1 },
-    note: "A rooftop ace blocks the catwalk and asks for one clean battle.",
+    level: 9,
+    reward: { patches: 1, sparks: 0, anchors: 0 },
+    note: "A foothill ace blocks the meadow route and asks for one clean battle.",
   },
 };
 
 const GYM_TILE_DATA = {
-  "6,1": {
+  "10,1": {
     title: "Gym Leader Zephra",
     speciesId: "galeaf",
     level: 9,
     reward: { patches: 1, sparks: 1, anchors: 0 },
-    note: "Zephra runs the wind court and only respects clean tempo.",
+    note: "Zephra runs the terrace wind court and only respects clean tempo.",
   },
-  "9,5": {
+  "13,8": {
     title: "Gym Leader Calder",
     speciesId: "breakwave",
     level: 12,
     reward: { patches: 1, sparks: 1, anchors: 1 },
-    note: "Calder floods the lower arena and turns every exchange into a grind.",
+    note: "Calder floods the canal arena and turns every exchange into a grind.",
   },
 };
 
 const VILLAIN_TILE_DATA = {
-  "8,3": {
+  "9,4": {
     title: "Null Crew Rook Mica",
     speciesId: "noctisk",
     level: 10,
     reward: { patches: 0, sparks: 1, anchors: 0 },
-    note: "Null Crew jams the district relays and tries to scare your crew off-route.",
+    note: "Null Crew jams the middle routes and tries to scare your crew off the overworld.",
   },
-  "5,5": {
+  "5,10": {
     title: "Null Crew Captain Vex",
     speciesId: "veildrake",
     level: 13,
     reward: { patches: 1, sparks: 0, anchors: 1 },
-    note: "Captain Vex is siphoning the relay core to wake something ancient under the city.",
+    note: "Captain Vex is siphoning the relay core from the canyon pass to wake something ancient.",
   },
 };
 
 const LEGENDARY_TILE_DATA = {
-  "5,6": {
+  "7,7": {
     title: "Auralith Zero",
     speciesId: "auralith",
     level: 15,
     reward: { patches: 2, sparks: 2, anchors: 2 },
-    note: "The sealed relay chamber opens, and Auralith Zero unfolds out of pure signal.",
+    note: "The relay chamber opens deep in the center world, and Auralith Zero unfolds out of pure signal.",
   },
 };
 
-const ELITE_FOUR_TILE_KEY = "1,9";
+const ELITE_FOUR_TILE_KEY = "3,12";
 const ELITE_FOUR_DATA = [
   {
     title: "Elite Sable",
@@ -432,7 +429,7 @@ const ELITE_FOUR_DATA = [
   },
 ];
 
-const CHAMPION_TILE_KEY = "6,9";
+const CHAMPION_TILE_KEY = "12,12";
 const CHAMPION_DATA = {
   title: "Champion Solenne",
   speciesId: "veildrake",
@@ -521,7 +518,7 @@ function createFreshState() {
     completed: false,
     battle: null,
     log: [
-      "Boarding call accepted. Nimbus District is live, and the wardens own every route out.",
+      "Boarding call accepted. The world routes are live, and the wardens still hold the long roads.",
       "Pick one starter, clear the gyms and wardens, stop Null Crew, then survive the Hall of Four.",
     ],
     lastSavedAt: null,
@@ -908,7 +905,7 @@ function chooseStarter(speciesId) {
   state.completed = false;
   state.log = [];
   logMessage(`${starter.name} takes the lead. Nimbus District opens in every direction at once.`);
-  logMessage("Zephra and Calder hold the gyms, Null Crew is jamming the relay chamber, and Solenne still sits on top of the district.");
+  logMessage("Zephra and Calder hold the gyms, Null Crew is jamming the relay chamber, and Solenne still sits at the far end of the world road.");
   persistState();
   renderAll();
 }
@@ -1044,7 +1041,7 @@ function resolveTileEvent() {
   } else if (tile === "B" && state.map.cleared[tileKey]) {
     logMessage("This warden gate is clear. The lane ahead finally stays open.");
   } else if (tile === "L" && state.legendaryCleared) {
-    logMessage("The relay chamber hums softly. Auralith has already answered the district.");
+    logMessage("The relay chamber hums softly. Auralith has already answered the world route.");
   } else if (tile === "E" && state.eliteWins >= ELITE_FOUR_DATA.length) {
     logMessage("The Hall of Four stands cleared. Champion Solenne is the only gate left.");
   } else if (tile === "X" && state.championCleared) {
@@ -1380,7 +1377,7 @@ function finishBattle(result) {
     grantSupplies(reward);
     logMessage(`${battleTitle} drops the relay jammer and scrambles out of the lane.`);
     if (state.villainsCleared.length >= Object.keys(VILLAIN_TILE_DATA).length) {
-      logMessage("Null Crew's district cells are down. The sealed relay chamber is finally responding.");
+      logMessage("Null Crew's field cells are down. The sealed relay chamber is finally responding.");
     }
     leadXp = 18;
     teamXp = 6;
@@ -1435,7 +1432,7 @@ function finishBattle(result) {
     state.championCleared = true;
     state.completed = true;
     grantSupplies(reward);
-    logMessage("Champion Solenne yields the district crown. Nimbus District is finally yours.");
+    logMessage("Champion Solenne yields the world crown. The whole route finally belongs to you.");
     leadXp = 24;
     teamXp = 10;
     recoveryHeal = 18;
@@ -1671,44 +1668,47 @@ function renderHeader() {
 function renderMap() {
   const currentX = state.map.position.x;
   const currentY = state.map.position.y;
-  ui.mapGrid.style.setProperty("--grid-columns", String(MAP_ROWS[0].length));
+  ui.mapGrid.style.setProperty("--grid-columns", String(VIEW_RADIUS * 2 + 1));
 
-  ui.mapGrid.innerHTML = MAP_ROWS.map((row, y) =>
-    row
-      .split("")
-      .map((cell, x) => {
-        const meta = TILE_META[cell];
-        const tileKey = coordinateKey(x, y);
-        const reachable = Math.abs(currentX - x) + Math.abs(currentY - y) === 1;
-        const current = currentX === x && currentY === y;
-        const cleared = Boolean(state.map.cleared[tileKey]) && !["#", ".", "S", "h", "E", "X", "L"].includes(cell);
-        const classes = [
-          "tile",
-          `tile--${meta.css}`,
-          reachable ? "tile--reachable" : "",
-          current ? "tile--current" : "",
-          cleared ? "tile--cleared" : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
+  const viewportRows = [];
 
-        const disabled = cell === "#" || (!reachable && !current);
-        return `
-          <button
-            type="button"
-            class="${classes}"
-            data-tile-x="${x}"
-            data-tile-y="${y}"
-            ${disabled ? "disabled" : ""}
-            aria-label="${meta.label}"
-          >
-            <span class="tile__mark">${meta.mark}</span>
-            <span class="tile__label">${current ? "Here" : meta.label}</span>
-          </button>
-        `;
-      })
-      .join("")
-  ).join("");
+  for (let y = currentY - VIEW_RADIUS; y <= currentY + VIEW_RADIUS; y += 1) {
+    for (let x = currentX - VIEW_RADIUS; x <= currentX + VIEW_RADIUS; x += 1) {
+      const inBounds = Boolean(MAP_ROWS[y] && MAP_ROWS[y][x]);
+      const cell = inBounds ? MAP_ROWS[y][x] : "#";
+      const meta = TILE_META[cell];
+      const tileKey = coordinateKey(x, y);
+      const reachable = Math.abs(currentX - x) + Math.abs(currentY - y) === 1;
+      const current = currentX === x && currentY === y;
+      const cleared = Boolean(state.map.cleared[tileKey]) && !["#", ".", "S", "h", "E", "X", "L"].includes(cell);
+      const classes = [
+        "tile",
+        `tile--${meta.css}`,
+        reachable ? "tile--reachable" : "",
+        current ? "tile--current" : "",
+        cleared ? "tile--cleared" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const disabled = cell === "#" || (!reachable && !current);
+      viewportRows.push(`
+        <button
+          type="button"
+          class="${classes}"
+          data-tile-x="${x}"
+          data-tile-y="${y}"
+          ${disabled ? "disabled" : ""}
+          aria-label="${meta.label}"
+        >
+          <span class="tile__mark">${meta.mark}</span>
+          <span class="tile__label">${current ? "Here" : meta.label}</span>
+        </button>
+      `);
+    }
+  }
+
+  ui.mapGrid.innerHTML = viewportRows.join("");
 }
 
 function renderStage() {
@@ -1738,7 +1738,7 @@ function renderStage() {
     return;
   }
 
-  ui.stageTitle.textContent = state.completed ? "District Cleared" : "Campaign Overview";
+  ui.stageTitle.textContent = state.completed ? "District Cleared" : "Overworld Journey";
   ui.stageMeta.textContent = state.completed
     ? "Every lane is open. Export the run or start over with a different starter."
     : "Move through Nimbus District, clear the story gates, and climb the league.";
@@ -1953,7 +1953,7 @@ function renderSummaryStage() {
           </div>
           <div class="battle-side__crest">${active ? active.mark : "--"}</div>
         </div>
-        <p>Current sector: ${tileMeta.label}. ${getLocationCopy()}</p>
+        <p>Current region: ${getRegionName(state.map.position.x, state.map.position.y)}. ${getLocationCopy()}</p>
         <div class="creature-card__stats">
           <span>XP to next level: ${active ? xpThreshold(active.level) - active.xp : 0}</span>
           <span>Route anchors: ${state.inventory.anchors}</span>
@@ -2079,6 +2079,38 @@ function getObjectiveText() {
   }
 
   return "Challenge Champion Solenne at the summit dais.";
+}
+
+function getRegionName(x, y) {
+  if (y <= 2) {
+    return "Academy Foothills";
+  }
+
+  if (x >= 10 && y <= 5) {
+    return "Zephyr Terrace";
+  }
+
+  if (x <= 3 && y >= 7 && y <= 10) {
+    return "Stonewash Reach";
+  }
+
+  if (x >= 10 && y >= 7 && y <= 10) {
+    return "Canal Verge";
+  }
+
+  if (x >= 5 && x <= 9 && y >= 6 && y <= 8) {
+    return "Relay Chamber";
+  }
+
+  if (y >= 11 && x <= 5) {
+    return "League Road";
+  }
+
+  if (y >= 11 && x >= 10) {
+    return "Champion Span";
+  }
+
+  return "Nimbus Wilds";
 }
 
 function getLocationCopy() {

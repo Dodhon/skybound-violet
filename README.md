@@ -6,7 +6,7 @@ Skybound Violet is a self-contained creature-battler built for offline play. It 
 
 - One full offline expedition loop
 - Starter selection
-- Grid-based exploration
+- 2D overworld exploration with a local viewport
 - Wild encounters
 - Trainer duels
 - Two gym leaders
@@ -60,9 +60,9 @@ dev_plans/skybound-violet-l1.md
 
 ## Validation snapshot
 
-First boss clear after local browser playtest:
+Overworld route snapshot after local browser playtest:
 
-![First boss clear](assets/validation/first-boss-clear.png)
+![Overworld route](assets/validation/overworld-route.png)
 
 ## Inspiration choice
 
