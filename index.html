@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skybound Violet</title>
+    <meta
+      name="description"
+      content="Skybound Violet is an offline creature-battler inspired by recent Pokemon games, built as an original browser RPG."
+    >
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="skybackdrop" aria-hidden="true">
+      <div class="skybackdrop__orb skybackdrop__orb--one"></div>
+      <div class="skybackdrop__orb skybackdrop__orb--two"></div>
+      <div class="skybackdrop__grid"></div>
+    </div>
+
+    <header class="masthead">
+      <div class="masthead__eyebrow">offline expedition rpg</div>
+      <div class="masthead__row">
+        <div>
+          <h1>Skybound Violet</h1>
+          <p class="masthead__lede">
+            A neon-city creature run built for airplane mode. Pick a starter,
+            clear the wardens, and keep your squad alive long enough to make
+            the last rooftop train.
+          </p>
+        </div>
+        <div class="masthead__actions">
+          <button id="new-run-button" class="button button--ghost" type="button">
+            New Run
+          </button>
+          <button id="export-save-button" class="button button--ghost" type="button">
+            Export Save
+          </button>
+          <button id="import-save-button" class="button button--ghost" type="button">
+            Import Save
+          </button>
+          <input id="import-save-input" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="status-strip">
+        <div>
+          <span class="status-strip__label">Objective</span>
+          <strong id="objective-text">Choose your starter.</strong>
+        </div>
+        <div>
+          <span class="status-strip__label">Storage</span>
+          <strong id="storage-status">Checking autosave...</strong>
+        </div>
+        <div>
+          <span class="status-strip__label">Progress</span>
+          <strong id="progress-text">0 / 3 wardens cleared</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel panel--map">
+        <div class="panel__header">
+          <div>
+            <p class="panel__kicker">district grid</p>
+            <h2>Nimbus District</h2>
+          </div>
+          <p id="location-text" class="panel__meta">Docked at the academy gate.</p>
+        </div>
+        <div id="map-grid" class="map-grid" aria-label="District map"></div>
+        <div class="legend">
+          <span><i class="legend__swatch legend__swatch--wild"></i> Pulse patch</span>
+          <span><i class="legend__swatch legend__swatch--boss"></i> Warden gate</span>
+          <span><i class="legend__swatch legend__swatch--cache"></i> Supply cache</span>
+          <span><i class="legend__swatch legend__swatch--camp"></i> Skycamp</span>
+        </div>
+        <div class="move-pad" aria-label="Movement controls">
+          <button id="move-up" class="move-pad__button" type="button">North</button>
+          <div class="move-pad__row">
+            <button id="move-left" class="move-pad__button" type="button">West</button>
+            <button id="move-right" class="move-pad__button" type="button">East</button>
+          </div>
+          <button id="move-down" class="move-pad__button" type="button">South</button>
+        </div>
+        <p class="map-help">
+          Use arrow keys or the movement pad. Click any adjacent tile to move.
+        </p>
+      </section>
+
+      <section class="panel panel--stage">
+        <div class="panel__header">
+          <div>
+            <p class="panel__kicker">battle stage</p>
+            <h2 id="stage-title">Starter Selection</h2>
+          </div>
+          <p id="stage-meta" class="panel__meta">Choose the creature that will carry the first route.</p>
+        </div>
+        <div id="starter-panel" class="starter-panel"></div>
+        <div id="battle-panel" class="battle-panel"></div>
+      </section>
+
+      <aside class="panel panel--squad">
+        <div class="panel__header">
+          <div>
+            <p class="panel__kicker">squad bay</p>
+            <h2>Your Crew</h2>
+          </div>
+          <p id="inventory-text" class="panel__meta">Patches 0, Sparks 0, Anchors 0</p>
+        </div>
+        <div id="party-list" class="party-list"></div>
+        <div class="reserve-block">
+          <h3>Bench</h3>
+          <div id="reserve-list" class="reserve-list"></div>
+        </div>
+      </aside>
+
+      <section class="panel panel--journal">
+        <div class="panel__header">
+          <div>
+            <p class="panel__kicker">flight log</p>
+            <h2>Run Journal</h2>
+          </div>
+          <p id="journal-meta" class="panel__meta">Every move updates the cabin log.</p>
+        </div>
+        <ol id="log-list" class="log-list" aria-live="polite"></ol>
+      </section>
+    </main>
+
+    <script src="js/game.js"></script>
+  </body>
+</html>
