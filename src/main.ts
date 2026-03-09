@@ -19,6 +19,8 @@ if (!app) {
   throw new Error("Missing #app root");
 }
 
+let lowerScreenTab: "menu" | "party" | "bag" | "notes" = "menu";
+
 app.innerHTML = `
   <div class="skybackdrop" aria-hidden="true">
     <div class="skybackdrop__band skybackdrop__band--one"></div>
@@ -100,19 +102,21 @@ app.innerHTML = `
             </div>
 
             <aside class="lower-sidebar">
+              <div class="lower-nav" aria-label="Lower screen tabs">
+                <button class="lower-nav__tab is-active" data-tab="menu" type="button">Menu</button>
+                <button class="lower-nav__tab" data-tab="party" type="button">Party</button>
+                <button class="lower-nav__tab" data-tab="bag" type="button">Bag</button>
+                <button class="lower-nav__tab" data-tab="notes" type="button">Notes</button>
+              </div>
               <div class="lower-card lower-card--party">
                 <div class="panel__header panel__header--compact">
                   <div>
-                    <p class="panel__kicker">party</p>
-                    <h2>Spirit Beasts</h2>
+                    <p class="panel__kicker" id="lower-tab-kicker">menu</p>
+                    <h2 id="lower-tab-title">Touch Menu</h2>
                   </div>
                   <p id="inventory-text" class="panel__meta">Spirit Salves 0, Jade Talismans 0, Binding Seals 0</p>
                 </div>
-                <div id="party-list" class="party-list party-list--compact"></div>
-                <div class="reserve-block reserve-block--compact">
-                  <h3>Reserve</h3>
-                  <div id="reserve-list" class="reserve-list reserve-list--compact"></div>
-                </div>
+                <div id="lower-tab-body" class="lower-tab-body"></div>
               </div>
             </aside>
           </div>
@@ -172,6 +176,9 @@ const refs = {
   partyList: app.querySelector<HTMLElement>("#party-list")!,
   reserveList: app.querySelector<HTMLElement>("#reserve-list")!,
   inventoryText: app.querySelector<HTMLElement>("#inventory-text")!,
+  lowerTabKicker: app.querySelector<HTMLElement>("#lower-tab-kicker")!,
+  lowerTabTitle: app.querySelector<HTMLElement>("#lower-tab-title")!,
+  lowerTabBody: app.querySelector<HTMLElement>("#lower-tab-body")!,
   logList: app.querySelector<HTMLElement>("#log-list")!,
   journalMeta: app.querySelector<HTMLElement>("#journal-meta")!,
   newRunButton: app.querySelector<HTMLButtonElement>("#new-run-button")!,
@@ -207,6 +214,13 @@ refs.faceA.addEventListener("click", () => triggerHandheldAction("a"));
 refs.faceB.addEventListener("click", () => triggerHandheldAction("b"));
 refs.faceX.addEventListener("click", () => triggerHandheldAction("x"));
 refs.faceY.addEventListener("click", () => triggerHandheldAction("y"));
+app.querySelectorAll<HTMLElement>("[data-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const nextTab = button.dataset.tab as typeof lowerScreenTab;
+    lowerScreenTab = nextTab;
+    render(engine.getState());
+  });
+});
 
 refs.newRunButton.addEventListener("click", () => {
   if (!window.confirm("Start a fresh run? This replaces the current in-memory state.")) {
@@ -356,9 +370,10 @@ function render(state: GameState): void {
       ? "Battle live. Use X/Y for techniques, B for salves, and the lower screen for full commands."
       : "Use the D-pad or WASD to explore. The lower screen handles dialogue, battles, and party info.";
 
+  renderLowerTab(state);
+
   renderWorldFallback(state);
   renderStage(state);
-  renderParty(state);
   renderLog(state);
 }
 
@@ -663,14 +678,89 @@ function renderSummaryStage(state: GameState): string {
   `;
 }
 
-function renderParty(state: GameState): void {
-  refs.partyList.innerHTML = state.party.length
+function renderParty(state: GameState): string {
+  return state.party.length
     ? state.party.map((creature) => renderPartyCard(creature, state)).join("")
     : `<div class="empty-copy">No spirit beasts yet. Complete the First Bond Rite to begin.</div>`;
+}
 
-  refs.reserveList.innerHTML = state.reserve.length
-    ? state.reserve.map((creature) => renderReserveCard(creature)).join("")
-    : `<div class="empty-copy">No reserve beasts yet.</div>`;
+function renderLowerTab(state: GameState): void {
+  app.querySelectorAll<HTMLElement>("[data-tab]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.tab === lowerScreenTab);
+  });
+
+  if (lowerScreenTab === "party") {
+    refs.lowerTabKicker.textContent = "party";
+    refs.lowerTabTitle.textContent = "Spirit Beasts";
+    refs.lowerTabBody.innerHTML = `
+      <div class="party-list party-list--compact">${renderParty(state)}</div>
+      <div class="reserve-block reserve-block--compact">
+        <h3>Reserve</h3>
+        <div class="reserve-list reserve-list--compact">
+          ${state.reserve.length
+            ? state.reserve.map((creature) => renderReserveCard(creature)).join("")
+            : `<div class="empty-copy">No reserve beasts yet.</div>`}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (lowerScreenTab === "bag") {
+    refs.lowerTabKicker.textContent = "bag";
+    refs.lowerTabTitle.textContent = "Supply Satchel";
+    refs.lowerTabBody.innerHTML = `
+      <div class="summary-card__route summary-card__route--compact">
+        <div class="summary-pill">
+          <strong>${ITEM_LABELS.patches}</strong>
+          <span>${state.inventory.patches}</span>
+        </div>
+        <div class="summary-pill">
+          <strong>${ITEM_LABELS.sparks}</strong>
+          <span>${state.inventory.sparks}</span>
+        </div>
+        <div class="summary-pill">
+          <strong>${ITEM_LABELS.anchors}</strong>
+          <span>${state.inventory.anchors}</span>
+        </div>
+      </div>
+      <p class="empty-copy">The satchel keeps healing salves, jade talismans, and binding seals ready on the lower screen.</p>
+    `;
+    return;
+  }
+
+  if (lowerScreenTab === "notes") {
+    refs.lowerTabKicker.textContent = "notes";
+    refs.lowerTabTitle.textContent = "Journey Notes";
+    refs.lowerTabBody.innerHTML = `
+      <ol class="log-list log-list--compact">${state.log.map((entry) => `<li>${entry}</li>`).join("")}</ol>
+    `;
+    return;
+  }
+
+  refs.lowerTabKicker.textContent = "menu";
+  refs.lowerTabTitle.textContent = state.dialogue ? "Dialogue" : state.battle ? "Battle Menu" : "Touch Menu";
+  refs.lowerTabBody.innerHTML = `
+    <div class="summary-card__route summary-card__route--compact">
+      ${getSummaryMilestones(state)
+        .map(
+          ({ label, value }) => `
+            <div class="summary-pill">
+              <strong>${label}</strong>
+              <span>${value}</span>
+            </div>
+          `
+        )
+        .join("")}
+    </div>
+    <p class="empty-copy">
+      ${state.dialogue
+        ? "Press A or J to continue the current scene."
+        : state.battle
+          ? "Use A, B, X, and Y on the lower shell for fast battle actions, or tap the on-screen commands."
+          : "Use the lower screen like a handheld menu: Party, Bag, and Notes stay one tap away while the top screen stays focused on the world."}
+    </p>
+  `;
 }
 
 function renderPartyCard(creature: Creature, state: GameState): string {

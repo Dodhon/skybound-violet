@@ -6,6 +6,7 @@ Skybound Violet is a TypeScript-first browser creature battler built around a Ph
 
 - Phaser canvas overworld rendered as a 2D route map
 - Handheld-style dual-screen shell with top-screen exploration and lower-screen UI
+- Lower-screen menu tabs for `Menu`, `Party`, `Bag`, and `Notes`
 - Split Tiled-format maps for Aster Hamlet, Elder Pavilion, Low Terrace Path, and the wider Violet Sky Range
 - TypeScript runtime for game state, battles, save handling, dialogue, and UI
 - Starter-town opening in Aster Hamlet
@@ -107,7 +108,7 @@ docs/skybound-violet-story-spine.md
 
 Dual-screen shell:
 
-![Dual-screen shell](assets/validation/dual-screen-shell.png)
+![Dual-screen shell](assets/validation/dual-screen-menu-shell.png)
 
 Opening sequence in Aster Hamlet:
 
