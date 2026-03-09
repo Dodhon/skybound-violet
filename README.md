@@ -1,72 +1,119 @@
 # Skybound Violet
 
-Skybound Violet is a self-contained creature-battler built for offline play. It is inspired by the pacing and urban expedition feel of recent Pokemon games, especially Pokemon Legends: Z-A, but uses original worldbuilding, original creature names, and original UI.
+Skybound Violet is a TypeScript-first browser creature battler built around a Phaser overworld and a xianxia beast-contract campaign. It keeps the comforting cadence of a traditional monster RPG while using original worldbuilding, original creatures, and original UI.
 
-## What is in v1
+## What is in the current build
 
-- One full offline expedition loop
-- Starter selection
-- 2D overworld exploration with a local viewport
+- Phaser canvas overworld rendered as a 2D route map
+- Tiled-format region map asset for the current campaign world
+- TypeScript runtime for game state, battles, save handling, dialogue, and UI
+- Starter-town opening in Aster Hamlet
+- Elder Mira intro and First Bond Rite
+- Rival Kael counter-pick and opening duel
+- Route traversal across the Violet Sky Range
 - Wild encounters
-- Trainer duels
-- Two gym leaders
-- Two Null Crew villain encounters
+- Disciple battles
+- Rival battles
+- Two trial courts
+- Two Null Court encounters
+- Three guardian boss fights
+- General plot line with the Skyvault seal and the Ninefold Sky Hydra
+- Legendary encounter and recruit
+- Four Peak gauntlet
+- Ascendant finale
 - Turn-based battles
-- Recruit / capture flow
-- Three boss wardens
-- Legendary relay-chamber climax
-- Elite Four gauntlet
-- Champion finale
-- Party management
+- Party management and reserve roster
 - Autosave when browser storage is available
 - Manual save export / import for offline-safe persistence
+- Graceful fallback panel if the Phaser canvas fails to initialize
 
 ## Run it locally
 
-Option A: open [`index.html`](./index.html) directly in a browser.
-
-Option B: use a local static server for the smoothest save behavior:
+Install dependencies once:
 
 ```bash
 cd /Users/thuptenwangpo/development/skybound-violet
-python3 -m http.server 8123
+npm install
 ```
 
-Then open [http://127.0.0.1:8123](http://127.0.0.1:8123).
+Start the dev server:
+
+```bash
+npm run dev
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+Preview the production build locally:
+
+```bash
+npm run preview
+```
+
+Type-check only:
+
+```bash
+npm run typecheck
+```
 
 ## Controls
 
 - `Arrow keys` or `WASD`: move
-- Click adjacent map tiles to move
-- Click battle buttons to attack, guard, heal, recruit, or switch creatures
+- Click adjacent map tiles in the Phaser scene to move
+- `Space` or `Enter`: advance dialogue
+- Click battle buttons to attack, ward, heal, bind, or switch creatures
 - `New Run`: reset the adventure
 - `Export Save`: download the current run as JSON
 - `Import Save`: restore a previously exported save
 
-## Offline notes
+## Technical direction
 
-- The game makes no network requests during play.
-- Browser `localStorage` can behave differently when launched from `file://`, so the local server path is recommended if you want stable autosave.
-- Even without autosave, `Export Save` and `Import Save` keep the run portable and offline-safe.
+- `Phaser` drives the overworld runtime in canvas mode.
+- The current region is loaded from a Tiled-format JSON map in `public/maps/`.
+- The rest of the app is plain TypeScript modules, bundled with `Vite`.
+- UI overlays for dialogue, battles, party management, and logs stay in normal HTML/CSS for faster iteration.
+- If the Phaser canvas cannot initialize, the app falls back to a readable route-status panel instead of crashing.
 
 ## Project layout
 
 ```text
 index.html
-css/styles.css
-js/game.js
+package.json
+tsconfig.json
+public/maps/skybound-region.json
+src/content.ts
+src/engine.ts
+src/main.ts
+src/phaserRegion.ts
+src/styles.css
 dev_plans/skybound-violet-l1.md
+dev_plans/phaser-tiled-xianxia-rpg-l1.md
+dev_plans/threejs-typescript-overworld-l1.md
+docs/skybound-violet-story-spine.md
 ```
 
-## Validation snapshot
+## Validation snapshots
 
-World-first overworld snapshot after local browser playtest:
+Opening sequence in Aster Hamlet:
 
-![World-first overworld](assets/validation/world-first-live.png)
+![Aster Hamlet opening](assets/validation/aster-hamlet-opening-visual.png)
 
-## Inspiration choice
+Kael duel after the First Bond Rite:
 
-I picked Pokemon Legends: Z-A as the reference point because it is a recent official Pokemon release, launched on October 16, 2025. This project borrows the idea of a denser city expedition and a faster-feeling battle loop, but it is not a direct remake.
+![Kael duel](assets/validation/kael-duel-visual.png)
+
+## Validation commands
+
+```bash
+cd /Users/thuptenwangpo/development/skybound-violet
+npm run typecheck
+npm run build
+npm run preview
+```
 
 ## License
 
