@@ -1,5 +1,6 @@
 import type {
   ElementType,
+  MapId,
   MoveDefinition,
   Reward,
   RivalEventDefinition,
@@ -16,7 +17,44 @@ export const MAX_LOG = 14;
 
 export const STARTER_IDS = ["cindrel", "mossling", "brinbyte"] as const;
 
-export const MAP_ROWS = [
+const ASTER_HAMLET_ROWS = [
+  "############",
+  "#..........#",
+  "#.S........#",
+  "#..........#",
+  "#....R.....#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "############",
+] as const;
+
+const ELDER_PAVILION_ROWS = [
+  "##########",
+  "#IIIIIIII#",
+  "#IIIIIIII#",
+  "#IIIIIIII#",
+  "#IIIIIIII#",
+  "#IIIIIIII#",
+  "#III..III#",
+  "##########",
+] as const;
+
+const LOW_TERRACE_PATH_ROWS = [
+  "##############",
+  "#............#",
+  "#..g.....t...#",
+  "#............#",
+  "#......h.....#",
+  "#............#",
+  "#....g.......#",
+  "#............#",
+  "#............#",
+  "##############",
+] as const;
+
+const VIOLET_RANGE_ROWS = [
   "###############",
   "#S..g..t..G.B.#",
   "#...R.........#",
@@ -34,9 +72,24 @@ export const MAP_ROWS = [
   "###############",
 ] as const;
 
+export const MAP_ROWS_BY_ID: Record<MapId, readonly string[]> = {
+  "aster-hamlet": ASTER_HAMLET_ROWS,
+  "elder-pavilion": ELDER_PAVILION_ROWS,
+  "low-terrace-path": LOW_TERRACE_PATH_ROWS,
+  "violet-range": VIOLET_RANGE_ROWS,
+};
+
+export const MAP_ASSET_PATHS: Record<MapId, string> = {
+  "aster-hamlet": "maps/aster-hamlet.json",
+  "elder-pavilion": "maps/elder-pavilion.json",
+  "low-terrace-path": "maps/low-terrace-path.json",
+  "violet-range": "maps/violet-range.json",
+};
+
 export const TILE_META: Record<TileCode, TileMetaDefinition> = {
   "#": { label: "Cliff wall", mark: "##", css: "wall" },
   ".": { label: "Spirit road", mark: "RD", css: "road" },
+  I: { label: "Pavilion floor", mark: "PF", css: "interior" },
   S: { label: "Aster Hamlet", mark: "AH", css: "start" },
   g: { label: "Spirit grove", mark: "SG", css: "wild" },
   c: { label: "Supply cache", mark: "CX", css: "cache" },
@@ -54,31 +107,74 @@ export const TILE_META: Record<TileCode, TileMetaDefinition> = {
 export const TILE_GID_BY_CODE: Record<TileCode, number> = {
   "#": 1,
   ".": 2,
-  S: 3,
-  g: 4,
-  c: 5,
-  h: 6,
-  t: 7,
-  R: 8,
-  G: 9,
-  V: 10,
-  B: 11,
-  L: 12,
-  E: 13,
-  X: 14,
+  I: 3,
+  S: 4,
+  g: 5,
+  c: 6,
+  h: 7,
+  t: 8,
+  R: 9,
+  G: 10,
+  V: 11,
+  B: 12,
+  L: 13,
+  E: 14,
+  X: 15,
 };
 
 export const TILE_CODE_BY_GID: Record<number, TileCode> = Object.fromEntries(
   Object.entries(TILE_GID_BY_CODE).map(([code, gid]) => [gid, code as TileCode])
 ) as Record<number, TileCode>;
 
-export const INTRO_RIVAL_TILE_KEY = "4,2";
+export const INTRO_RIVAL_TILE_KEY = "aster-hamlet:4,4";
 
 export const ITEM_LABELS = {
   patches: "Spirit Salves",
   sparks: "Jade Talismans",
   anchors: "Binding Seals",
 } as const;
+
+export const WARP_DATA: Record<
+  string,
+  { toMapId: MapId; toX: number; toY: number; note: string }
+> = {
+  "aster-hamlet:2,2": {
+    toMapId: "elder-pavilion",
+    toX: 4,
+    toY: 6,
+    note: "You step into Elder Mira's pavilion and the incense-heavy archive quiets the hamlet noise.",
+  },
+  "elder-pavilion:4,6": {
+    toMapId: "aster-hamlet",
+    toX: 2,
+    toY: 3,
+    note: "You leave the pavilion and step back into the morning crowd at Aster Hamlet.",
+  },
+  "elder-pavilion:5,6": {
+    toMapId: "aster-hamlet",
+    toX: 2,
+    toY: 3,
+    note: "You leave the pavilion and step back into the morning crowd at Aster Hamlet.",
+  },
+  "aster-hamlet:10,4": {
+    toMapId: "low-terrace-path",
+    toX: 1,
+    toY: 4,
+    note: "You leave the hamlet through the east gate and step onto Low Terrace Path.",
+  },
+  "low-terrace-path:1,4": {
+    toMapId: "aster-hamlet",
+    toX: 9,
+    toY: 4,
+    note: "You return through the gate to Aster Hamlet.",
+  },
+  "low-terrace-path:12,4": {
+    toMapId: "violet-range",
+    toX: 1,
+    toY: 1,
+    note: "Low Terrace Path opens into the wider Violet Sky Range.",
+  },
+};
 
 export const MOVE_LIBRARY: Record<string, MoveDefinition> = {
   flareDash: {
@@ -330,14 +426,24 @@ export const TYPE_ADVANTAGE: Record<ElementType, Partial<Record<ElementType, num
 };
 
 export const WILD_TILE_DATA: Record<string, { speciesId: string; level: number; flavor: string }> = {
-  "4,1": { speciesId: "noctisk", level: 4, flavor: "A ward lantern trembles as a spirit beast slips from the grove." },
-  "10,6": { speciesId: "voltlet", level: 7, flavor: "Charged talisman posts begin to hiss with storm qi." },
-  "11,10": { speciesId: "pebblit", level: 9, flavor: "Stone chips jump from the stair before the beast emerges." },
-  "8,12": { speciesId: "cinderail", level: 11, flavor: "Heat ripples across Cloud Stair as a fiery charger manifests." },
+  "low-terrace-path:3,2": {
+    speciesId: "noctisk",
+    level: 4,
+    flavor: "A ward lantern trembles as a spirit beast slips from the grove.",
+  },
+  "low-terrace-path:4,6": {
+    speciesId: "voltlet",
+    level: 5,
+    flavor: "Charged talisman posts begin to hiss with storm qi.",
+  },
+  "violet-range:4,1": { speciesId: "noctisk", level: 4, flavor: "A ward lantern trembles as a spirit beast slips from the grove." },
+  "violet-range:10,6": { speciesId: "voltlet", level: 7, flavor: "Charged talisman posts begin to hiss with storm qi." },
+  "violet-range:11,10": { speciesId: "pebblit", level: 9, flavor: "Stone chips jump from the stair before the beast emerges." },
+  "violet-range:8,12": { speciesId: "cinderail", level: 11, flavor: "Heat ripples across Cloud Stair as a fiery charger manifests." },
 };
 
 export const CACHE_TILE_DATA: Record<string, Reward & { note: string }> = {
-  "1,6": {
+  "violet-range:1,6": {
     patches: 2,
     sparks: 1,
     anchors: 1,
@@ -346,21 +452,21 @@ export const CACHE_TILE_DATA: Record<string, Reward & { note: string }> = {
 };
 
 export const BOSS_TILE_DATA: Record<string, TileEventDefinition> = {
-  "12,1": {
+  "violet-range:12,1": {
     title: "Guardian Pyra",
     speciesId: "cinderail",
     level: 8,
     reward: { patches: 1, sparks: 1, anchors: 1 },
     note: "Pyra bars the ridge road and tests anyone seeking the first trial seal.",
   },
-  "1,8": {
+  "violet-range:1,8": {
     title: "Guardian Morrow",
     speciesId: "breakwave",
     level: 9,
     reward: { patches: 1, sparks: 1, anchors: 1 },
     note: "Morrow floods the western pass and tests whether your beasts can keep formation.",
   },
-  "8,10": {
+  "violet-range:8,10": {
     title: "Guardian Slate",
     speciesId: "dynastone",
     level: 11,
@@ -370,21 +476,28 @@ export const BOSS_TILE_DATA: Record<string, TileEventDefinition> = {
 };
 
 export const TRAINER_TILE_DATA: Record<string, TileEventDefinition> = {
-  "7,1": {
+  "low-terrace-path:8,2": {
+    title: "Disciple Suri",
+    speciesId: "mossling",
+    level: 5,
+    reward: { patches: 1, sparks: 0, anchors: 0 },
+    note: "Suri waits on Low Terrace Path to see whether your bond style survives outside the hamlet walls.",
+  },
+  "violet-range:7,1": {
     title: "Disciple Rami",
     speciesId: "voltlet",
     level: 6,
     reward: { patches: 1, sparks: 0, anchors: 0 },
     note: "A fellow disciple steps into your path to test the strength of your bond method.",
   },
-  "8,6": {
+  "violet-range:8,6": {
     title: "Courier Nia",
     speciesId: "galeaf",
     level: 8,
     reward: { patches: 0, sparks: 1, anchors: 0 },
     note: "Nia wants to know whether your ascent is more than Elder Mira's latest gamble.",
   },
-  "4,4": {
+  "violet-range:4,4": {
     title: "Stone Ace Ferren",
     speciesId: "pebblit",
     level: 9,
@@ -394,14 +507,14 @@ export const TRAINER_TILE_DATA: Record<string, TileEventDefinition> = {
 };
 
 export const GYM_TILE_DATA: Record<string, TileEventDefinition> = {
-  "10,1": {
+  "violet-range:10,1": {
     title: "Trial Prefect Zephra",
     speciesId: "galeaf",
     level: 9,
     reward: { patches: 1, sparks: 1, anchors: 0 },
     note: "Zephra governs the Wind Court and offers the first trial seal only to disciplined contenders.",
   },
-  "13,8": {
+  "violet-range:13,8": {
     title: "Trial Prefect Calder",
     speciesId: "breakwave",
     level: 12,
@@ -411,14 +524,14 @@ export const GYM_TILE_DATA: Record<string, TileEventDefinition> = {
 };
 
 export const VILLAIN_TILE_DATA: Record<string, TileEventDefinition> = {
-  "9,4": {
+  "violet-range:9,4": {
     title: "Null Court Acolyte Mica",
     speciesId: "noctisk",
     level: 10,
     reward: { patches: 0, sparks: 1, anchors: 0 },
     note: "Null Court is stripping bound beasts and spirit wards across the mid-routes.",
   },
-  "5,10": {
+  "violet-range:5,10": {
     title: "Null Court Captain Vex",
     speciesId: "veildrake",
     level: 13,
@@ -428,7 +541,7 @@ export const VILLAIN_TILE_DATA: Record<string, TileEventDefinition> = {
 };
 
 export const LEGENDARY_TILE_DATA: Record<string, TileEventDefinition> = {
-  "7,7": {
+  "violet-range:7,7": {
     title: "Auralith, Ninefold Sky Hydra",
     speciesId: "auralith",
     level: 15,
@@ -438,13 +551,13 @@ export const LEGENDARY_TILE_DATA: Record<string, TileEventDefinition> = {
 };
 
 export const RIVAL_TILE_DATA: Record<string, RivalEventDefinition> = {
-  "4,2": {
+  "aster-hamlet:4,4": {
     title: "Rival Kael",
     reward: { patches: 1, sparks: 1, anchors: 0 },
     note: "Kael catches you at the hamlet gate and demands the first duel before either of you reaches the trial courts.",
     level: 7,
   },
-  "9,11": {
+  "violet-range:9,11": {
     title: "Rival Kael Rematch",
     reward: { patches: 1, sparks: 1, anchors: 1 },
     note: "Kael reaches Cloud Stair first and blocks the final ascent, refusing to enter the summit behind you.",
@@ -453,7 +566,7 @@ export const RIVAL_TILE_DATA: Record<string, RivalEventDefinition> = {
   },
 };
 
-export const ELITE_FOUR_TILE_KEY = "3,12";
+export const ELITE_FOUR_TILE_KEY = "violet-range:3,12";
 export const ELITE_FOUR_DATA: TileEventDefinition[] = [
   {
     title: "Prefect Sable",
@@ -485,7 +598,7 @@ export const ELITE_FOUR_DATA: TileEventDefinition[] = [
   },
 ];
 
-export const CHAMPION_TILE_KEY = "12,12";
+export const CHAMPION_TILE_KEY = "violet-range:12,12";
 export const CHAMPION_DATA: TileEventDefinition = {
   title: "Ascendant Solenne",
   speciesId: "veildrake",
@@ -506,12 +619,16 @@ const RIVAL_FINALS: Record<string, string> = {
   brinbyte: "galeaf",
 };
 
-export function coordinateKey(x: number, y: number): string {
-  return `${x},${y}`;
+export function coordinateKey(mapId: MapId, x: number, y: number): string {
+  return `${mapId}:${x},${y}`;
 }
 
-export function getTile(x: number, y: number): TileCode {
-  const row = MAP_ROWS[y];
+export function getMapRows(mapId: MapId): readonly string[] {
+  return MAP_ROWS_BY_ID[mapId];
+}
+
+export function getTile(mapId: MapId, x: number, y: number): TileCode {
+  const row = MAP_ROWS_BY_ID[mapId][y];
   if (!row || !row[x]) {
     return "#";
   }
@@ -527,7 +644,19 @@ export function getRivalSpeciesId(starterSpeciesId: string | null, tileKey: stri
   return tileKey === "9,11" ? RIVAL_FINALS[starterSpeciesId] || "veildrake" : RIVAL_COUNTERS[starterSpeciesId] || "voltlet";
 }
 
-export function getRegionName(x: number, y: number): string {
+export function getRegionName(mapId: MapId, x: number, y: number): string {
+  if (mapId === "aster-hamlet") {
+    return "Aster Hamlet";
+  }
+
+  if (mapId === "elder-pavilion") {
+    return "Elder Pavilion";
+  }
+
+  if (mapId === "low-terrace-path") {
+    return "Low Terrace Path";
+  }
+
   if (y <= 2) {
     return "Aster Hamlet";
   }

@@ -1,0 +1,63 @@
+{
+  "backgroundcolor": "#08121c",
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [
+    {
+      "data": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,5,2,2,8,2,2,10,2,12,2,1,1,2,2,2,9,2,2,2,2,2,2,2,2,2,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,2,2,2,8,2,2,2,2,11,2,2,2,2,1,1,2,1,1,1,2,1,2,1,2,1,1,1,2,1,1,6,2,2,7,2,1,2,8,2,5,2,2,2,1,1,2,1,1,1,2,1,13,1,2,1,1,1,2,1,1,12,2,2,2,2,1,2,1,2,2,2,2,10,1,1,2,1,1,1,2,1,2,1,2,1,1,1,2,1,1,2,2,2,2,11,2,2,12,2,2,5,2,2,1,1,2,1,1,1,2,1,1,1,9,1,1,1,2,1,1,2,2,14,2,2,2,2,5,2,2,2,15,2,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      "height": 15,
+      "id": 1,
+      "name": "terrain",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 15,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 2,
+      "name": "decor",
+      "objects": [
+        { "height": 16, "id": 1, "name": "range-tree-1", "rotation": 0, "type": "tree", "visible": true, "width": 16, "x": 48, "y": 48 },
+        { "height": 16, "id": 2, "name": "range-tree-2", "rotation": 0, "type": "tree", "visible": true, "width": 16, "x": 176, "y": 128 },
+        { "height": 16, "id": 3, "name": "range-gate", "rotation": 0, "type": "gate", "visible": true, "width": 16, "x": 208, "y": 16 },
+        { "height": 16, "id": 4, "name": "range-lantern", "rotation": 0, "type": "lantern", "visible": true, "width": 16, "x": 96, "y": 96 }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 3,
+      "name": "landmarks",
+      "objects": [
+        { "height": 16, "id": 5, "name": "wind-court", "rotation": 0, "type": "trial", "visible": true, "width": 16, "x": 160, "y": 16 },
+        { "height": 16, "id": 6, "name": "skyvault", "rotation": 0, "type": "legendary", "visible": true, "width": 16, "x": 112, "y": 112 },
+        { "height": 16, "id": 7, "name": "cloud-stair", "rotation": 0, "type": "elite", "visible": true, "width": 16, "x": 48, "y": 192 },
+        { "height": 16, "id": 8, "name": "ascendant-summit", "rotation": 0, "type": "champion", "visible": true, "width": 16, "x": 192, "y": 192 }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "nextlayerid": 4,
+  "nextobjectid": 9,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.11.0",
+  "tileheight": 16,
+  "tilesets": [{ "columns": 15, "firstgid": 1, "name": "skybound-coded", "tilecount": 15, "tileheight": 16, "tilewidth": 16 }],
+  "tilewidth": 16,
+  "type": "map",
+  "version": "1.10",
+  "width": 15
+}

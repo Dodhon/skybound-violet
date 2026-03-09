@@ -1,8 +1,11 @@
 export type StorageMode = "local" | "manual";
 
+export type MapId = "aster-hamlet" | "elder-pavilion" | "low-terrace-path" | "violet-range";
+
 export type TileCode =
   | "#"
   | "."
+  | "I"
   | "S"
   | "g"
   | "c"
@@ -107,6 +110,7 @@ export interface Inventory {
 }
 
 export interface MapState {
+  mapId: MapId;
   position: {
     x: number;
     y: number;

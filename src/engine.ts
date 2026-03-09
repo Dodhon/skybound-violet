@@ -10,11 +10,11 @@ import {
   INTRO_RIVAL_TILE_KEY,
   ITEM_LABELS,
   getRegionName,
+  getMapRows,
   getRivalSpeciesId,
   getTile,
   GYM_TILE_DATA,
   LEGENDARY_TILE_DATA,
-  MAP_ROWS,
   MAX_LOG,
   MOVE_LIBRARY,
   RIVAL_TILE_DATA,
@@ -26,6 +26,7 @@ import {
   TRAINER_TILE_DATA,
   TYPE_ADVANTAGE,
   VILLAIN_TILE_DATA,
+  WARP_DATA,
   WILD_TILE_DATA,
 } from "./content";
 import type {
@@ -34,6 +35,7 @@ import type {
   Creature,
   DialogueState,
   GameState,
+  MapId,
   MoveDefinition,
   Reward,
   StoryStep,
@@ -55,7 +57,7 @@ type CreatureSeed = {
 };
 
 const LEGACY_TILE_KEY_MAP: Record<string, string> = {
-  "13,1": "12,1",
+  "13,1": "violet-range:12,1",
 };
 
 const INTRO_RIVAL_DIALOGUE = {
@@ -196,13 +198,14 @@ export class GameEngine {
 
     const nextX = this.state.map.position.x + dx;
     const nextY = this.state.map.position.y + dy;
+    const mapId = this.state.map.mapId;
 
-    if (!this.isWalkable(nextX, nextY)) {
+    if (!this.isWalkable(mapId, nextX, nextY)) {
       return;
     }
 
     this.state.map.position = { x: nextX, y: nextY };
-    this.state.map.visited[coordinateKey(nextX, nextY)] = true;
+    this.state.map.visited[coordinateKey(mapId, nextX, nextY)] = true;
     this.resolveTileEvent();
     this.syncState();
   }
@@ -451,9 +454,32 @@ export class GameEngine {
   }
 
   getLocationCopy(): string {
-    const tileKey = coordinateKey(this.state.map.position.x, this.state.map.position.y);
-    const tile = getTile(this.state.map.position.x, this.state.map.position.y);
+    const mapId = this.state.map.mapId;
+    const tileKey = coordinateKey(mapId, this.state.map.position.x, this.state.map.position.y);
+    const tile = getTile(mapId, this.state.map.position.x, this.state.map.position.y);
     const meta = TILE_META[tile];
+
+    if (mapId === "aster-hamlet") {
+      if (tileKey === "aster-hamlet:2,2") {
+        return "Elder Pavilion door. Mira's incense-heavy archive lies just inside.";
+      }
+
+      if (tileKey === "aster-hamlet:10,4") {
+        return this.state.storyStep === "campaign"
+          ? "Hamlet gate. Low Terrace Path begins beyond the eastern arch."
+          : "Hamlet gate. Kael's challenge still hangs over the road.";
+      }
+
+      return "Aster Hamlet. Lanterns glow over the rite square as disciples gather for the ascent.";
+    }
+
+    if (mapId === "elder-pavilion") {
+      return "Elder Pavilion. Shelves of ledgers, talismans, and beast tablets crowd the incense-thick room.";
+    }
+
+    if (mapId === "low-terrace-path" && tile === ".") {
+      return "Low Terrace Path. Herb beds and talisman posts line the first road out of the hamlet.";
+    }
 
     if (tile === "g" && !this.state.map.cleared[tileKey]) {
       const encounter = WILD_TILE_DATA[tileKey];
@@ -515,7 +541,7 @@ export class GameEngine {
   }
 
   getRegionName(): string {
-    return getRegionName(this.state.map.position.x, this.state.map.position.y);
+    return getRegionName(this.state.map.mapId, this.state.map.position.x, this.state.map.position.y);
   }
 
   private createFreshState(): GameState {
@@ -535,9 +561,10 @@ export class GameEngine {
         anchors: 3,
       },
       map: {
+        mapId: "aster-hamlet",
         position: { x: 1, y: 1 },
         cleared: {},
-        visited: { "1,1": true },
+        visited: { "aster-hamlet:1,1": true },
       },
       gymsCleared: [],
       bossesCleared: [],
@@ -656,6 +683,7 @@ export class GameEngine {
         ...(rawState?.inventory || {}),
       },
       map: {
+        mapId: (rawState?.map?.mapId || (rawState?.starterChosen ? "violet-range" : "aster-hamlet")) as MapId,
         position: {
           ...base.map.position,
           ...(rawState?.map?.position || {}),
@@ -688,7 +716,7 @@ export class GameEngine {
       rngState: Number(rawState?.rngState) || base.rngState,
     };
 
-    nextState.map.position = this.sanitizePosition(nextState.map.position);
+    nextState.map.position = this.sanitizePosition(nextState.map.mapId, nextState.map.position);
     nextState.activeCreatureId = this.chooseValidActiveId(nextState);
     return nextState;
   }
@@ -740,10 +768,10 @@ export class GameEngine {
     return firstLiving ? firstLiving.id : null;
   }
 
-  private sanitizePosition(position: { x: number; y: number }): { x: number; y: number } {
+  private sanitizePosition(mapId: MapId, position: { x: number; y: number }): { x: number; y: number } {
     const x = Number.isInteger(position?.x) ? position.x : 1;
     const y = Number.isInteger(position?.y) ? position.y : 1;
-    if (!this.isWalkable(x, y)) {
+    if (!this.isWalkable(mapId, x, y)) {
       return { x: 1, y: 1 };
     }
 
@@ -817,8 +845,18 @@ export class GameEngine {
   }
 
   private resolveTileEvent(): void {
-    const tileKey = coordinateKey(this.state.map.position.x, this.state.map.position.y);
-    const tile = getTile(this.state.map.position.x, this.state.map.position.y);
+    const mapId = this.state.map.mapId;
+    const tileKey = coordinateKey(mapId, this.state.map.position.x, this.state.map.position.y);
+    const tile = getTile(mapId, this.state.map.position.x, this.state.map.position.y);
+    const warp = WARP_DATA[tileKey];
+
+    if (warp && this.canUseWarp(tileKey)) {
+      this.state.map.mapId = warp.toMapId;
+      this.state.map.position = { x: warp.toX, y: warp.toY };
+      this.state.map.visited[coordinateKey(warp.toMapId, warp.toX, warp.toY)] = true;
+      this.logMessage(warp.note);
+      return;
+    }
 
     if (tile === "g" && !this.state.map.cleared[tileKey]) {
       const encounter = WILD_TILE_DATA[tileKey];
@@ -908,6 +946,30 @@ export class GameEngine {
   }
 
   private logPassiveTileMessage(tile: string, tileKey: string): void {
+    const mapId = this.state.map.mapId;
+
+    if (mapId === "aster-hamlet") {
+      if (tileKey === "aster-hamlet:2,2") {
+        this.logMessage("Elder Mira's pavilion stands open, incense drifting out through the door.");
+        return;
+      }
+
+      if (tileKey === "aster-hamlet:10,4" && this.state.storyStep === "campaign") {
+        this.logMessage("The east gate opens onto Low Terrace Path.");
+        return;
+      }
+    }
+
+    if (mapId === "elder-pavilion") {
+      this.logMessage("Shelves of ledgers, talisman jars, and old beast tablets line the pavilion walls.");
+      return;
+    }
+
+    if (mapId === "low-terrace-path" && tile === ".") {
+      this.logMessage("Low Terrace Path winds between herb beds and talisman posts toward the wider range.");
+      return;
+    }
+
     if (tile === "g" && this.state.map.cleared[tileKey]) {
       this.logMessage("This spirit grove has gone quiet.");
       return;
@@ -964,7 +1026,7 @@ export class GameEngine {
   private startRivalBattle(tileKey: string): void {
     const rival = RIVAL_TILE_DATA[tileKey];
     const speciesId = getRivalSpeciesId(this.state.starterSpeciesId, tileKey);
-    const level = tileKey === "9,11" && rival.upgradedLevel ? rival.upgradedLevel : rival.level;
+    const level = tileKey === "violet-range:9,11" && rival.upgradedLevel ? rival.upgradedLevel : rival.level;
 
     this.startBattle({
       kind: "rival",
@@ -1342,6 +1404,7 @@ export class GameEngine {
     const lostDuringLeague = Boolean(this.state.battle && (this.state.battle.kind === "elite" || this.state.battle.kind === "champion"));
     const lostIntroRival = Boolean(this.state.battle && this.state.battle.kind === "rival" && this.state.storyStep === "rival-duel");
     this.state.battle = null;
+    this.state.map.mapId = "aster-hamlet";
     this.state.map.position = { x: 1, y: 1 };
     this.state.party.forEach((creature) => {
       creature.currentHp = Math.max(8, Math.round(creature.maxHp * 0.65));
@@ -1400,8 +1463,8 @@ export class GameEngine {
     return this.state.rngState / 2147483647;
   }
 
-  private isWalkable(x: number, y: number): boolean {
-    return getTile(x, y) !== "#";
+  private isWalkable(mapId: MapId, x: number, y: number): boolean {
+    return getTile(mapId, x, y) !== "#";
   }
 
   private logMessage(message: string): void {
@@ -1505,15 +1568,25 @@ export class GameEngine {
   }
 
   private migrateKeyList(values: string[]): string[] {
-    return values.map((value) => this.migrateTileKey(value));
+    return values.map((value) => (value.includes(":") ? value : `violet-range:${this.migrateTileKey(value)}`));
   }
 
   private migrateKeyRecord(values: Record<string, boolean>): Record<string, boolean> {
     const next: Record<string, boolean> = {};
     Object.entries(values).forEach(([key, value]) => {
-      next[this.migrateTileKey(key)] = value;
+      const migrated = key.includes(":") ? key : `violet-range:${this.migrateTileKey(key)}`;
+      next[migrated] = value;
     });
     return next;
+  }
+
+  private canUseWarp(tileKey: string): boolean {
+    if (tileKey === "aster-hamlet:10,4" && this.state.storyStep !== "campaign") {
+      this.logMessage("Kael still blocks the east gate. Finish the rite before leaving Aster Hamlet.");
+      return false;
+    }
+
+    return true;
   }
 }
 
@@ -1585,8 +1658,9 @@ export function getSummaryMilestones(state: GameState): Array<{ label: string; v
 }
 
 export function getWorldBounds(): { width: number; height: number } {
+  const rows = getMapRows("violet-range");
   return {
-    width: MAP_ROWS[0].length,
-    height: MAP_ROWS.length,
+    width: rows[0].length,
+    height: rows.length,
   };
 }

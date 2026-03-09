@@ -367,7 +367,7 @@ function renderWorldFallback(state: GameState): void {
     return;
   }
 
-  const currentTile = getTile(state.map.position.x, state.map.position.y);
+  const currentTile = getTile(state.map.mapId, state.map.position.x, state.map.position.y);
   refs.worldCanvas.innerHTML = `
     <div class="world-fallback">
       <p class="world-fallback__eyebrow">phaser unavailable</p>
@@ -624,7 +624,7 @@ function renderMoveButton(moveId: string): string {
 function renderSummaryStage(state: GameState): string {
   const active = state.party.find((creature) => creature.id === state.activeCreatureId) || null;
   const milestones = getSummaryMilestones(state);
-  const currentTile = getTile(state.map.position.x, state.map.position.y);
+  const currentTile = getTile(state.map.mapId, state.map.position.x, state.map.position.y);
 
   return `
     <section class="summary-card">
@@ -651,7 +651,7 @@ function renderSummaryStage(state: GameState): string {
           <div class="battle-side__crest">${active ? active.mark : "--"}</div>
         </div>
         <p>
-          Current region: ${engine.getRegionName()}. ${engine.getLocationCopy()}
+          ${engine.getLocationCopy()}
         </p>
         <div class="creature-card__stats">
           <span>Tile: ${TILE_META[currentTile].label}</span>
