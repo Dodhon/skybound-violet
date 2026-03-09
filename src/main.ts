@@ -26,109 +26,132 @@ app.innerHTML = `
     <div class="skybackdrop__grid"></div>
   </div>
   <div class="app-shell">
-    <header class="masthead">
-      <div class="masthead__eyebrow">phaser sect pilgrimage</div>
-      <div class="masthead__row">
-        <div>
-          <h1>Skybound Violet</h1>
-          <p class="masthead__lede">
-            Rise from Aster Hamlet, bond with a spirit beast, outgrow your rival,
-            break the Null Court, calm the Ninefold Sky Hydra, and claim the summit.
-          </p>
-        </div>
-        <div class="masthead__actions">
-          <button id="new-run-button" class="button button--ghost" type="button">New Run</button>
-          <button id="export-save-button" class="button button--ghost" type="button">Export Save</button>
-          <button id="import-save-button" class="button button--ghost" type="button">Import Save</button>
-          <input id="import-save-input" type="file" accept=".json,application/json" hidden>
-        </div>
+    <header class="masthead masthead--compact">
+      <div>
+        <div class="masthead__eyebrow">dual-screen sect pilgrimage</div>
+        <h1>Skybound Violet</h1>
       </div>
-      <div class="status-strip">
-        <div>
-          <span class="status-strip__label">Objective</span>
-          <strong id="objective-text">Hear Elder Mira at the First Bond Rite.</strong>
-        </div>
-        <div>
-          <span class="status-strip__label">Storage</span>
-          <strong id="storage-status">Checking autosave...</strong>
-        </div>
-        <div>
-          <span class="status-strip__label">Progress</span>
-          <strong id="progress-text">Trial Seals 0/2 | Guardians 0/3 | Null Court 0/2 | Rivals 0/2 | Peaks 0/4</strong>
-        </div>
+      <div class="masthead__actions">
+        <button id="new-run-button" class="button button--ghost" type="button">New Run</button>
+        <button id="export-save-button" class="button button--ghost" type="button">Export Save</button>
+        <button id="import-save-button" class="button button--ghost" type="button">Import Save</button>
+        <input id="import-save-input" type="file" accept=".json,application/json" hidden>
       </div>
     </header>
 
-    <main class="dashboard">
-      <section class="panel panel--map">
-        <div class="panel__header">
-          <div>
-            <p class="panel__kicker">overworld</p>
-            <h2 id="region-text">Aster Hamlet</h2>
+    <main class="handheld">
+      <section class="screen screen--top">
+        <div class="screen__glass screen__glass--top">
+          <div class="top-hud">
+            <div class="hud-chip hud-chip--objective">
+              <span class="status-strip__label">Objective</span>
+              <strong id="objective-text">Hear Elder Mira at the First Bond Rite.</strong>
+            </div>
+            <div class="hud-chip hud-chip--progress">
+              <span class="status-strip__label">Progress</span>
+              <strong id="progress-text">Trial Seals 0/2 | Guardians 0/3 | Null Court 0/2 | Rivals 0/2 | Peaks 0/4</strong>
+            </div>
           </div>
-          <p id="location-text" class="panel__meta">The First Bond Rite begins at dawn.</p>
-        </div>
-        <div id="world-canvas" class="world-canvas" aria-label="Phaser overworld"></div>
-        <div class="legend">
-          <span><i class="legend__swatch legend__swatch--wild"></i> Spirit grove</span>
-          <span><i class="legend__swatch legend__swatch--trainer"></i> Disciple duel</span>
-          <span><i class="legend__swatch legend__swatch--rival"></i> Rival</span>
-          <span><i class="legend__swatch legend__swatch--gym"></i> Trial court</span>
-          <span><i class="legend__swatch legend__swatch--villain"></i> Null Court</span>
-          <span><i class="legend__swatch legend__swatch--boss"></i> Guardian</span>
-          <span><i class="legend__swatch legend__swatch--legendary"></i> Sky Hydra</span>
-          <span><i class="legend__swatch legend__swatch--elite"></i> Four Peaks</span>
-          <span><i class="legend__swatch legend__swatch--champion"></i> Summit</span>
-        </div>
-        <div class="move-pad" aria-label="Movement controls">
-          <button id="move-up" class="move-pad__button" type="button">North</button>
-          <div class="move-pad__row">
-            <button id="move-left" class="move-pad__button" type="button">West</button>
-            <button id="move-right" class="move-pad__button" type="button">East</button>
+          <div id="world-canvas" class="world-canvas" aria-label="Phaser overworld"></div>
+          <div class="top-footer">
+            <div class="top-footer__block">
+              <span class="status-strip__label">Region</span>
+              <strong id="region-text">Aster Hamlet</strong>
+            </div>
+            <div class="top-footer__block top-footer__block--location">
+              <span class="status-strip__label">Location</span>
+              <strong id="location-text">The First Bond Rite begins at dawn.</strong>
+            </div>
+            <div class="top-footer__block">
+              <span class="status-strip__label">Save</span>
+              <strong id="storage-status">Checking autosave...</strong>
+            </div>
           </div>
-          <button id="move-down" class="move-pad__button" type="button">South</button>
         </div>
-        <p id="world-help" class="map-help">
-          Use WASD or arrow keys to walk the roads of the Violet Sky Range.
-        </p>
       </section>
 
-      <section class="panel panel--stage">
-        <div class="panel__header">
-          <div>
-            <p class="panel__kicker">rite and battle stage</p>
-            <h2 id="stage-title">First Bond Rite</h2>
-          </div>
-          <p id="stage-meta" class="panel__meta">Elder Mira presents the Beast Ledger path at the pavilion.</p>
-        </div>
-        <div id="starter-panel" class="starter-panel"></div>
-        <div id="battle-panel" class="battle-panel"></div>
-      </section>
+      <div class="handheld__hinge" aria-hidden="true"></div>
 
-      <aside class="panel panel--squad">
-        <div class="panel__header">
-          <div>
-            <p class="panel__kicker">party bay</p>
-            <h2>Spirit Beasts</h2>
-          </div>
-          <p id="inventory-text" class="panel__meta">Spirit Salves 0, Jade Talismans 0, Binding Seals 0</p>
-        </div>
-        <div id="party-list" class="party-list"></div>
-        <div class="reserve-block">
-          <h3>Reserve</h3>
-          <div id="reserve-list" class="reserve-list"></div>
-        </div>
-      </aside>
+      <section class="screen screen--bottom">
+        <div class="screen__glass screen__glass--bottom">
+          <div class="bottom-layout">
+            <div class="lower-main">
+              <div class="lower-card lower-card--stage">
+                <div class="panel__header panel__header--compact">
+                  <div>
+                    <p class="panel__kicker">lower screen</p>
+                    <h2 id="stage-title">First Bond Rite</h2>
+                  </div>
+                  <p id="stage-meta" class="panel__meta">Elder Mira presents the Beast Ledger path at the pavilion.</p>
+                </div>
+                <div id="starter-panel" class="starter-panel"></div>
+                <div id="battle-panel" class="battle-panel"></div>
+              </div>
+              <div class="lower-card lower-card--journal">
+                <div class="panel__header panel__header--compact">
+                  <div>
+                    <p class="panel__kicker">log</p>
+                    <h2>Adventure Notes</h2>
+                  </div>
+                  <p id="journal-meta" class="panel__meta">Every road and trial updates the ledger.</p>
+                </div>
+                <ol id="log-list" class="log-list" aria-live="polite"></ol>
+              </div>
+            </div>
 
-      <section class="panel panel--journal">
-        <div class="panel__header">
-          <div>
-            <p class="panel__kicker">journey log</p>
-            <h2>Adventure Notes</h2>
+            <aside class="lower-sidebar">
+              <div class="lower-card lower-card--party">
+                <div class="panel__header panel__header--compact">
+                  <div>
+                    <p class="panel__kicker">party</p>
+                    <h2>Spirit Beasts</h2>
+                  </div>
+                  <p id="inventory-text" class="panel__meta">Spirit Salves 0, Jade Talismans 0, Binding Seals 0</p>
+                </div>
+                <div id="party-list" class="party-list party-list--compact"></div>
+                <div class="reserve-block reserve-block--compact">
+                  <h3>Reserve</h3>
+                  <div id="reserve-list" class="reserve-list reserve-list--compact"></div>
+                </div>
+              </div>
+            </aside>
           </div>
-          <p id="journal-meta" class="panel__meta">Every road and trial updates the ledger.</p>
         </div>
-        <ol id="log-list" class="log-list" aria-live="polite"></ol>
+
+        <div class="handheld__controls">
+          <div class="dpad" aria-label="D-pad">
+            <button id="move-up" class="dpad__button dpad__button--up" type="button">▲</button>
+            <button id="move-left" class="dpad__button dpad__button--left" type="button">◀</button>
+            <button id="move-right" class="dpad__button dpad__button--right" type="button">▶</button>
+            <button id="move-down" class="dpad__button dpad__button--down" type="button">▼</button>
+            <div class="dpad__core"></div>
+          </div>
+
+          <div class="center-controls">
+            <div class="legend legend--compact">
+              <span><i class="legend__swatch legend__swatch--wild"></i> Grove</span>
+              <span><i class="legend__swatch legend__swatch--trainer"></i> Duel</span>
+              <span><i class="legend__swatch legend__swatch--rival"></i> Rival</span>
+              <span><i class="legend__swatch legend__swatch--gym"></i> Trial</span>
+            </div>
+            <p id="world-help" class="map-help map-help--compact">
+              Use WASD or arrow keys to walk the roads of the Violet Sky Range.
+            </p>
+            <div class="center-controls__keys">
+              <span>WASD Move</span>
+              <span>J Confirm</span>
+              <span>K Item</span>
+              <span>U/I Moves</span>
+            </div>
+          </div>
+
+          <div class="facepad" aria-label="Face buttons">
+            <button id="face-y" class="facepad__button facepad__button--y" type="button">Y</button>
+            <button id="face-x" class="facepad__button facepad__button--x" type="button">X</button>
+            <button id="face-b" class="facepad__button facepad__button--b" type="button">B</button>
+            <button id="face-a" class="facepad__button facepad__button--a" type="button">A</button>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -159,6 +182,10 @@ const refs = {
   moveDown: app.querySelector<HTMLButtonElement>("#move-down")!,
   moveLeft: app.querySelector<HTMLButtonElement>("#move-left")!,
   moveRight: app.querySelector<HTMLButtonElement>("#move-right")!,
+  faceA: app.querySelector<HTMLButtonElement>("#face-a")!,
+  faceB: app.querySelector<HTMLButtonElement>("#face-b")!,
+  faceX: app.querySelector<HTMLButtonElement>("#face-x")!,
+  faceY: app.querySelector<HTMLButtonElement>("#face-y")!,
 };
 
 const engine = new GameEngine();
@@ -176,6 +203,10 @@ refs.moveUp.addEventListener("click", () => engine.moveBy(0, -1));
 refs.moveDown.addEventListener("click", () => engine.moveBy(0, 1));
 refs.moveLeft.addEventListener("click", () => engine.moveBy(-1, 0));
 refs.moveRight.addEventListener("click", () => engine.moveBy(1, 0));
+refs.faceA.addEventListener("click", () => triggerHandheldAction("a"));
+refs.faceB.addEventListener("click", () => triggerHandheldAction("b"));
+refs.faceX.addEventListener("click", () => triggerHandheldAction("x"));
+refs.faceY.addEventListener("click", () => triggerHandheldAction("y"));
 
 refs.newRunButton.addEventListener("click", () => {
   if (!window.confirm("Start a fresh run? This replaces the current in-memory state.")) {
@@ -260,13 +291,18 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (event.key === " " || event.key === "Enter") {
-    const state = engine.getState();
-    if (state.dialogue) {
-      event.preventDefault();
-      engine.advanceDialogue();
-      return;
-    }
+  const handheldActionKeys: Record<string, "a" | "b" | "x" | "y"> = {
+    j: "a",
+    k: "b",
+    u: "x",
+    i: "y",
+  };
+
+  const handheldAction = handheldActionKeys[event.key.toLowerCase()];
+  if (handheldAction) {
+    event.preventDefault();
+    triggerHandheldAction(handheldAction);
+    return;
   }
 
   const directions: Record<string, [number, number]> = {
@@ -315,10 +351,10 @@ function render(state: GameState): void {
     ? `Last state update: ${new Date(state.lastSavedAt).toLocaleTimeString()}`
     : "No save written yet in this ascent.";
   refs.worldHelp.textContent = state.dialogue
-    ? "Rite or briefing in progress. Movement is locked until the current dialogue ends."
+    ? "Dialogue live on the lower screen. Press A or J to continue."
     : state.battle
-      ? "Battle live. Movement is locked until this encounter ends."
-      : "Use WASD or arrow keys to walk the roads of the Violet Sky Range.";
+      ? "Battle live. Use X/Y for techniques, B for salves, and the lower screen for full commands."
+      : "Use the D-pad or WASD to explore. The lower screen handles dialogue, battles, and party info.";
 
   renderWorldFallback(state);
   renderStage(state);
@@ -359,6 +395,50 @@ function renderWorldFallback(state: GameState): void {
       </div>
     </div>
   `;
+}
+
+function triggerHandheldAction(action: "a" | "b" | "x" | "y"): void {
+  const state = engine.getState();
+
+  if (action === "a") {
+    if (state.dialogue) {
+      engine.advanceDialogue();
+      return;
+    }
+
+    if (state.battle) {
+      const active = state.party.find((creature) => creature.id === state.activeCreatureId) || null;
+      const moveId = active?.moves[2] || active?.moves[0];
+      if (moveId) {
+        engine.performMove(moveId);
+      }
+    }
+    return;
+  }
+
+  if (action === "b") {
+    if (state.battle) {
+      engine.usePatch();
+    }
+    return;
+  }
+
+  if (action === "x") {
+    if (state.battle) {
+      const active = state.party.find((creature) => creature.id === state.activeCreatureId) || null;
+      if (active?.moves[0]) {
+        engine.performMove(active.moves[0]);
+      }
+    }
+    return;
+  }
+
+  if (state.battle) {
+    const active = state.party.find((creature) => creature.id === state.activeCreatureId) || null;
+    if (active?.moves[1]) {
+      engine.performMove(active.moves[1]);
+    }
+  }
 }
 
 function renderStage(state: GameState): void {
